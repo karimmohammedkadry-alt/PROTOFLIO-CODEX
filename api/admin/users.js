@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
     if (decoded.uid !== ownerUid) return res.status(403).json({ error: "Only the CODEX Owner can create accounts." });
     const { email, password, role } = req.body || {};
     if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Enter a valid email." });
-    if (typeof password !== "string" || password.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters." });
+    if (typeof password !== "string" || password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) return res.status(400).json({ error: "Use 12+ characters with uppercase, lowercase, a number and a symbol." });
     if (!["editor", "admin"].includes(role)) return res.status(400).json({ error: "Invalid role." });
     const user = await sdk.auth().createUser({ email: email.trim(), password, emailVerified: false, disabled: false });
     await sdk.auth().setCustomUserClaims(user.uid, { codexRole: role });
