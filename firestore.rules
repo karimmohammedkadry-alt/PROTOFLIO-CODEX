@@ -12,15 +12,46 @@ service cloud.firestore {
       return signedIn() && request.auth.token.codexRole == "editor";
     }
     function staff() { return owner() || admin() || editor(); }
+    function validProject() {
+      return request.resource.data.keys().hasOnly([
+        "name", "url", "category", "image", "order", "published", "updatedAt"
+      ])
+      && request.resource.data.keys().hasAll([
+        "name", "url", "category", "order", "published"
+      ])
+      && request.resource.data.name is string
+      && request.resource.data.name.size() > 0
+      && request.resource.data.name.size() <= 70
+      && request.resource.data.url is string
+      && request.resource.data.url.matches("https://.*")
+      && request.resource.data.category is string
+      && request.resource.data.category.size() <= 60
+      && request.resource.data.order is number
+      && request.resource.data.order >= 1
+      && request.resource.data.order <= 99
+      && request.resource.data.published is bool
+      && (!("image" in request.resource.data)
+          || request.resource.data.image == ""
+          || request.resource.data.image.matches("https://.*"))
+      && (!("updatedAt" in request.resource.data)
+          || request.resource.data.updatedAt is string);
+    }
 
     match /projects/{projectId} {
       allow read: if staff() || resource.data.published == true;
-      allow create, update, delete: if staff();
+      allow create: if staff() && validProject();
+      allow update: if staff() && validProject();
+      allow delete: if owner() || admin();
     }
 
     match /settings/{settingId} {
       allow read: if settingId == "portfolio";
-      allow create, update, delete: if owner() || admin();
+      allow create, update: if (owner() || admin())
+        && settingId == "portfolio"
+        && request.resource.data.keys().hasOnly([
+          "title", "description", "instagram", "tiktok", "updatedAt"
+        ]);
+      allow delete: if owner();
     }
   }
 }
