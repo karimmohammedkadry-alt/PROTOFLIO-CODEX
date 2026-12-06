@@ -55,7 +55,7 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 $("#logout").addEventListener("click",()=>signOut(auth));
-$("#new-project").addEventListener("click",resetForm);
+$("#create-project-button").addEventListener("click",()=>{resetForm();showDashboardPage("new-project");});
 $("#cancel-edit").addEventListener("click",resetForm);
 
 onAuthStateChanged(auth, async user => {
@@ -83,8 +83,9 @@ onAuthStateChanged(auth, async user => {
   $("#logout").classList.remove("hidden");
   armDashboardSession();
   await loadProjects();
-  loadPortfolioSettings();
+  await loadPortfolioSettings();
   applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
+  showDashboardPage(location.hash.replace(/^#/,"") || "overview");
 });
 
 async function loadProjects() {
@@ -182,18 +183,26 @@ const filterSelect=$("#project-filter");if(filterSelect)filterSelect.addEventLis
 function renderActivity(){const target=$("#activity-list");if(!target)return;const recent=[...projects].filter(p=>p.updatedAt).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,6);if(!recent.length){target.innerHTML='<p class="muted">Edits will appear here after projects are updated.</p>';return;}target.innerHTML=recent.map(p=>{const d=new Date(p.updatedAt);return '<div class="activity-item"><span>'+escapeHtml(p.name||"Untitled")+'</span><small>'+escapeHtml(Number.isNaN(d.getTime())?"Updated":d.toLocaleString())+'</small></div>';}).join("");}
 
 
-// Page navigation: projects and editor are focused views within the workspace.
+// Page navigation: keep all pages inside the same workspace column.
+function showDashboardPage(page){
+  const allowed=["overview","projects","new-project","appearance","portfolio-settings","accounts","security","analytics"];
+  if(!allowed.includes(page))page="overview";
+  if(page==="accounts"&&currentRole!=="owner")page="overview";
+  if(["portfolio-settings","analytics"].includes(page)&&!["owner","admin"].includes(currentRole))page="overview";
+  document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
+  const overview=$("#page-overview");
+  const settings=["appearance","portfolio-settings","accounts","security","analytics"];
+  settings.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
+  overview?.classList.toggle("hidden",settings.includes(page));
+  if(page==="projects")$("#archive")?.scrollIntoView({behavior:"smooth",block:"start"});
+  else if(page==="new-project")$("#editor")?.scrollIntoView({behavior:"smooth",block:"start"});
+  else window.scrollTo({top:0,behavior:"smooth"});
+  if(page==="analytics"&&["owner","admin"].includes(currentRole))loadAnalytics().catch(()=>{});
+  if(location.hash!=="#"+page)history.replaceState(null,"","#"+page);
+}
 document.querySelectorAll(".side-link[data-page]").forEach(link=>link.addEventListener("click",event=>{
   event.preventDefault();
-  const page=link.dataset.page;
-  document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item===link));
-  const overview=$("#page-overview");
-  const pages=["appearance","portfolio-settings","accounts","security","analytics"];
-  pages.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
-  if(page==="overview"){overview.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
-  else if(page==="projects"){overview.classList.remove("hidden");$("#archive")?.scrollIntoView({behavior:"smooth"});}
-  else if(page==="new-project"){overview.classList.remove("hidden");$("#editor")?.scrollIntoView({behavior:"smooth"});}
-  else {overview.classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+  showDashboardPage(link.dataset.page);
 }));
 
 function applyTheme(theme){
