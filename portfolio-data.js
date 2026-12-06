@@ -1,10 +1,24 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app=initializeApp(firebaseConfig);
 const db=getFirestore(app);
 const list=document.querySelector(".project-list");
+
+async function applyPortfolioSettings(){
+  try{
+    const snapshot=await getDoc(doc(db,"settings","portfolio"));
+    if(!snapshot.exists())return;
+    const settings=snapshot.data();
+    if(settings.title){document.title=settings.title;const og=document.querySelector('meta[property="og:title"]');if(og)og.content=settings.title;}
+    if(settings.description){const meta=document.querySelector('meta[name="description"]');if(meta)meta.content=settings.description;const og=document.querySelector('meta[property="og:description"]');if(og)og.content=settings.description;}
+    if(settings.instagram){const link=document.querySelector("#instagram-link");if(link)link.href=settings.instagram;}
+    if(settings.tiktok){const link=document.querySelector("#tiktok-link");if(link)link.href=settings.tiktok;}
+  }catch(error){console.warn("CODEX portfolio settings unavailable:",error);}
+}
+applyPortfolioSettings();
+
 if(list){
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const previewUrl=p=>p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url)+"?w=1600");
