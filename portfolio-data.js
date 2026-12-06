@@ -28,9 +28,12 @@ function getVisitorId(){
 function trackPortfolioView(){
   try{
     if(sessionStorage.getItem("codex-view-counted")==="1")return;
-    sessionStorage.setItem("codex-view-counted","1");
-    addDoc(analyticsEvents,{type:"portfolio_view",visitorId:getVisitorId(),createdAt:serverTimestamp()}).catch(()=>{});
-  }catch(error){/* Analytics is optional and must never block the portfolio. */}
+    const visitorId=getVisitorId();
+    addDoc(analyticsEvents,{type:"portfolio_view",visitorId,createdAt:serverTimestamp()}).then(()=>{
+      sessionStorage.setItem("codex-view-counted","1");
+    }).catch(error=>console.warn("Portfolio analytics write failed:",error));
+    fetch("/api/telegram-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page:"portfolio",title:document.title,visitorId})}).catch(()=>{});
+  }catch(error){console.warn("Portfolio analytics unavailable:",error);}
 }
 trackPortfolioView();
 
