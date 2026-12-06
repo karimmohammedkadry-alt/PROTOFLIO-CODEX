@@ -105,6 +105,12 @@ async function loadProjects() {
   }
 }
 
+const PROJECT_ART = {"water":"https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=480&q=82","arkan-real-estate":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=480&q=82","roua":"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=480&q=82","doco":"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=480&q=82","athar":"https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=480&q=82"};
+function projectArtwork(project){
+  if(project.image)return project.image;
+  if(project.id==="flora-fashion"||project.id==="hik-dev")return "https://s.wordpress.com/mshots/v1/"+encodeURIComponent(project.url||"")+"?w=180";
+  return PROJECT_ART[project.id]||"https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=480&q=82";
+}
 function renderProjects() {
   const published=projects.filter(p=>p.published===true).length;
   $("#total-count").textContent=String(projects.length).padStart(2,"0");
@@ -114,7 +120,7 @@ function renderProjects() {
   const visible=projects.filter(p=>(activeFilter==="all"||(activeFilter==="published"&&p.published)||(activeFilter==="draft"&&!p.published))&&((p.name||"").toLowerCase().includes(searchTerm)||(p.category||"").toLowerCase().includes(searchTerm)));
   if (!visible.length) { list.innerHTML='<p class="muted">No matching projects.</p>'; renderActivity(); return; }
   list.innerHTML=visible.map((p,i)=>`
-    <article class="project-row"><span class="project-number">${String(i+1).padStart(2,"0")}</span><img class="project-thumb" src="${escapeHtml(p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url||"")+"?w=180"))}" alt="" loading="lazy"><div><div class="project-name">${escapeHtml(p.name)}</div><span class="project-meta">${escapeHtml(p.category||"PROJECT")} · ${escapeHtml(p.url||"")}</span></div><div class="project-actions"><span class="state ${p.published?"":"draft"}">${p.published?"LIVE":"DRAFT"}</span><a class="project-visit" href="${escapeHtml(safeUrl(p.url)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${escapeHtml(p.name)} website">VISIT ↗</a><button type="button" data-edit="${escapeHtml(p.id)}">EDIT</button><button type="button" data-delete="${escapeHtml(p.id)}">DELETE</button></div></article>`).join("");
+    <article class="project-row"><span class="project-number">${String(i+1).padStart(2,"0")}</span><img class="project-thumb" src="${escapeHtml(projectArtwork(p))}" alt="" loading="lazy"><div><div class="project-name">${escapeHtml(p.name)}</div><span class="project-meta">${escapeHtml(p.category||"PROJECT")} · ${escapeHtml(p.url||"")}</span></div><div class="project-actions"><span class="state ${p.published?"":"draft"}">${p.published?"LIVE":"DRAFT"}</span><a class="project-visit" href="${escapeHtml(safeUrl(p.url)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${escapeHtml(p.name)} website">VISIT ↗</a><button type="button" data-edit="${escapeHtml(p.id)}">EDIT</button><button type="button" data-delete="${escapeHtml(p.id)}">DELETE</button></div></article>`).join("");
   list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
   list.querySelectorAll("[data-delete]").forEach(b=>{if(currentRole==="editor"){b.classList.add("hidden");return;}b.addEventListener("click",()=>removeProject(b.dataset.delete));});
   renderActivity();
@@ -184,6 +190,21 @@ function renderActivity(){const target=$("#activity-list");if(!target)return;con
 
 
 // Page navigation: keep all pages inside the same workspace column.
+function animateDashboardPage(){
+  const progress=$("#route-progress");
+  if(progress){progress.classList.remove("is-loading");void progress.offsetWidth;progress.classList.add("is-loading");}
+  const active=document.querySelector(".settings-page:not(.hidden),#page-overview:not(.hidden)");
+  if(active){active.classList.remove("page-enter");void active.offsetWidth;active.classList.add("page-enter");}
+  if(progress){window.setTimeout(()=>progress.classList.remove("is-loading"),520);}
+  const revealTargets=active?.querySelectorAll(".settings-card,.stats article,.workspace,.welcome-strip,.activity-panel,.analytics-stats article");
+  if(revealTargets?.length){
+    if(!("IntersectionObserver" in window)){revealTargets.forEach(el=>el.classList.add("dash-revealed"));return;}
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add("dash-revealed");observer.unobserve(entry.target);}
+    }),{threshold:.08});
+    revealTargets.forEach((el,index)=>{el.classList.remove("dash-revealed");el.style.setProperty("--reveal-delay",Math.min(index,5)*45+"ms");observer.observe(el);});
+  }
+}
 function showDashboardPage(page){
   const allowed=["overview","projects","new-project","appearance","shortcuts","portfolio-settings","notifications","accounts","security","analytics"];
   if(!allowed.includes(page))page="overview";
@@ -198,6 +219,8 @@ function showDashboardPage(page){
   else if(page==="new-project")$("#editor")?.scrollIntoView({behavior:"smooth",block:"start"});
   else window.scrollTo({top:0,behavior:"smooth"});
   if(page==="analytics"&&["owner","admin"].includes(currentRole))loadAnalytics().catch(()=>{});
+  animateDashboardPage();
+  playUiSound("nav");
   if(location.hash!=="#"+page)history.replaceState(null,"","#"+page);
 }
 document.querySelectorAll(".side-link[data-page]").forEach(link=>link.addEventListener("click",event=>{
@@ -251,7 +274,7 @@ document.addEventListener("keydown",event=>{
   if(!action)return;
   if(typing&&action!=="search")return;
   event.preventDefault();
-  if(action==="search"){const field=$("#project-search")||$("#archive-search")||$("#project-filter-search");field?.focus();return;}
+  if(action==="search"){const field=$("#project-search")||$("#portfolio-search")||$("#archive-search")||$("#project-filter-search");field?.focus();return;}
   showDashboardPage(action);
 });
 function applyTheme(theme){
