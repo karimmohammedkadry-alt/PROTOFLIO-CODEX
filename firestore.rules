@@ -12,6 +12,7 @@ service cloud.firestore {
       return signedIn() && request.auth.token.codexRole == "editor";
     }
     function staff() { return owner() || admin() || editor(); }
+
     function validProject() {
       return request.resource.data.keys().hasOnly([
         "name", "url", "category", "image", "order", "published", "updatedAt"
@@ -39,8 +40,7 @@ service cloud.firestore {
 
     match /projects/{projectId} {
       allow read: if staff() || resource.data.published == true;
-      allow create: if staff() && validProject();
-      allow update: if staff() && validProject();
+      allow create, update: if staff() && validProject();
       allow delete: if owner() || admin();
     }
 
@@ -50,8 +50,31 @@ service cloud.firestore {
         && settingId == "portfolio"
         && request.resource.data.keys().hasOnly([
           "title", "description", "instagram", "tiktok", "updatedAt"
-        ]);
+        ])
+        && (!("title" in request.resource.data) || request.resource.data.title is string)
+        && (!("description" in request.resource.data) || request.resource.data.description is string)
+        && (!("instagram" in request.resource.data) || request.resource.data.instagram.matches("https://.*"))
+        && (!("tiktok" in request.resource.data) || request.resource.data.tiktok.matches("https://.*"));
       allow delete: if owner();
+    }
+
+    match /analyticsEvents/{eventId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          "type", "projectId", "projectName", "visitorId", "createdAt"
+        ])
+        && request.resource.data.keys().hasAll(["type", "visitorId", "createdAt"])
+        && request.resource.data.type in ["portfolio_view", "project_visit"]
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() >= 12
+        && request.resource.data.visitorId.size() <= 64
+        && request.resource.data.createdAt == request.time
+        && (request.resource.data.type != "project_visit"
+            || (request.resource.data.projectId is string
+                && request.resource.data.projectId.size() <= 120
+                && request.resource.data.projectName is string
+                && request.resource.data.projectName.size() <= 70));
+      allow read: if owner() || admin();
+      allow update, delete: if false;
     }
   }
 }
