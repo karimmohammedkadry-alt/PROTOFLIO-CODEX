@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2b2025">
+  <meta name="robots" content="noindex,nofollow">
+  <title>CODEX® — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./">CODEX<span>®</span><small> / CONTROL ROOM</small></a>
+      <div class="top-actions"><a href="./" class="site-link">VIEW PORTFOLIO ↗</a><button id="logout" class="quiet hidden" type="button">SIGN OUT</button></div>
+    </header>
+
+    <section id="login-view" class="login-wrap">
+      <div class="login-aside"><p class="eyebrow">PRIVATE ACCESS / 001</p><h1>CONTROL<br><em>THE WORK.</em></h1><p class="muted">A focused space to manage the CODEX project archive.</p><span class="index-mark">C〈/〉D</span></div>
+      <form id="login-form" class="login-card">
+        <p class="eyebrow">ADMINISTRATOR LOGIN</p><h2>Welcome back.</h2>
+        <label>Email address<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="primary" type="submit">ENTER DASHBOARD <span>↗</span></button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard-view" class="hidden">
+      <div class="page-heading"><div><p class="eyebrow">WORKSPACE / OVERVIEW</p><h1>Good work<br><em>needs order.</em></h1></div><p class="heading-note">Manage the projects<br>that make CODEX.</p></div>
+      <div class="stats">
+        <article><span>TOTAL PROJECTS</span><strong id="total-count">00</strong></article>
+        <article><span>PUBLISHED</span><strong id="published-count">00</strong></article>
+        <article><span>DRAFTS</span><strong id="draft-count">00</strong></article>
+      </div>
+      <div class="workspace">
+        <section class="project-panel">
+          <div class="panel-head"><div><p class="eyebrow">THE ARCHIVE</p><h2>Projects <sup id="list-count">00</sup></h2></div><button id="new-project" class="primary compact" type="button">＋ NEW PROJECT</button></div>
+          <div id="project-list" class="admin-project-list"><p class="muted">Loading projects…</p></div>
+        </section>
+        <aside class="editor-panel">
+          <p class="eyebrow" id="form-kicker">PROJECT / CREATE</p><h2 id="form-title">Add something<br><em>new.</em></h2>
+          <form id="project-form">
+            <input type="hidden" name="id">
+            <label>Project name<input name="name" required maxlength="70" placeholder="Project name"></label>
+            <label>Project URL<input name="url" type="url" required placeholder="https://example.com"></label>
+            <label>Category / tag<input name="category" required maxlength="60" placeholder="WEB EXPERIENCE"></label>
+            <label>Preview image URL <span class="optional">OPTIONAL</span><input name="image" type="url" placeholder="https://…"></label>
+            <label>Display order<input name="order" type="number" min="1" max="99" value="8" required></label>
+            <label class="check-row"><input name="published" type="checkbox" checked><span>Published on portfolio</span></label>
+            <div class="form-actions"><button class="primary" type="submit" id="save-project">SAVE PROJECT ↗</button><button class="quiet" type="button" id="cancel-edit">CLEAR</button></div>
+            <p id="form-status" class="status" role="status"></p>
+          </form>
+        </aside>
+      </div>
+      <footer class="footer-note"><span>CODEX® — KARIM MOHAMMED</span><span>CONTENT CONTROL / 2026</span></footer>
+    </section>
+  </main>
+</body>
+</html>
