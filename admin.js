@@ -314,28 +314,37 @@ function armDashboardSession() {
 
 
 const analyticsRef=collection(db,"analyticsEvents");
-let analyticsCache=[];
 async function loadAnalytics(){
   const target=$("#analytics-project-list");
   if(target)target.innerHTML='<p class="muted">Loading analytics…</p>';
   try{
     const snapshot=await getDocs(analyticsRef);
-    analyticsCache=snapshot.docs.map(d=>d.data());
-    const viewEvents=analyticsCache.filter(e=>e.type==="portfolio_view");
-    const views=new Set(viewEvents.map(e=>e.visitorId).filter(Boolean)).size;
-    const clicks=analyticsCache.filter(e=>e.type==="project_visit");
-    const byProject={};
-    clicks.forEach(e=>{const key=e.projectId||"unknown";byProject[key]=(byProject[key]||0)+1;});
-    const tracked=Object.keys(byProject).length;
+    const events=snapshot.docs.map(d=>d.data());
+    const portfolioViews=events.filter(e=>e.type==="portfolio_view");
+    const portfolioVisitors=new Set(portfolioViews.map(e=>e.visitorId).filter(Boolean)).size;
+    const outboundClicks=events.filter(e=>e.type==="project_visit");
+    const siteViews=events.filter(e=>e.type==="project_site_view");
+    const uniqueSiteVisitors=new Set(siteViews.map(e=>e.visitorId).filter(Boolean)).size;
+    const perProject={};
+    siteViews.forEach(e=>{
+      const key=e.projectId||"unknown";
+      if(!perProject[key])perProject[key]=new Set();
+      if(e.visitorId)perProject[key].add(e.visitorId);
+    });
     const set=(selector,value)=>{const el=$(selector);if(el)el.textContent=String(value).padStart(2,"0");};
-    set("#portfolio-views",views);set("#project-visits",clicks.length);set("#project-site-visitors",uniqueSiteVisitors);
-    set("#analytics-total-views",views);set("#analytics-total-clicks",clicks.length);set("#analytics-site-visitors",uniqueSiteVisitors);set("#analytics-tracked-projects",tracked);
+    set("#portfolio-views",portfolioVisitors);
+    set("#project-visits",outboundClicks.length);
+    set("#project-site-visitors",uniqueSiteVisitors);
+    set("#analytics-total-views",portfolioVisitors);
+    set("#analytics-total-clicks",outboundClicks.length);
+    set("#analytics-site-visitors",uniqueSiteVisitors);
+    set("#analytics-tracked-projects",Object.keys(perProject).length);
     if(target){
-      const ordered=[...projects].sort((a,b)=>(byProject[b.id]||0)-(byProject[a.id]||0));
-      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(uniqueByProject[p.id]?.size||0).padStart(2,"0")+' <small>VISITORS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
+      const ordered=[...projects].sort((a,b)=>(perProject[b.id]?.size||0)-(perProject[a.id]?.size||0));
+      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(perProject[p.id]?.size||0).padStart(2,"0")+' <small>VISITORS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
     }
   }catch(error){
-    if(target)target.innerHTML='<p class="status error">Analytics are not available yet. Publish the updated Firestore rules and enable Firebase App Check.</p>';
+    if(target)target.innerHTML='<p class="status error">Analytics are unavailable. Publish the updated Firestore rules and configure Firebase App Check before relying on public event counts.</p>';
   }
 }
 $("#refresh-analytics")?.addEventListener("click",loadAnalytics);
