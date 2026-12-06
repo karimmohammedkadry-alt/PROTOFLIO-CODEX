@@ -41,6 +41,39 @@ Set `FIREBASE_SERVICE_ACCOUNT_JSON` in Vercel Environment Variables to the full 
 
 `CODEX_OWNER_UID` must match the Owner Firebase Authentication UID. The account creation endpoint checks Owner identity, token revocation, recent authentication (10 minutes), and strong passwords.
 
+## Add real visitor tracking to each project website
+
+The tracker file is hosted here:
+
+`https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js`
+
+Add the matching script tag immediately before `</body>` in each project's HTML. This records an approximate unique browser visit for that specific site:
+
+```html
+<!-- Flora Fashion -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="flora-fashion" data-project-name="Flora Fashion"></script>
+
+<!-- HIK-DEV -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="hik-dev" data-project-name="HIK-DEV"></script>
+
+<!-- WATER -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="water" data-project-name="WATER"></script>
+
+<!-- Arkan Real Estate -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="arkan-real-estate" data-project-name="Arkan Real Estate"></script>
+
+<!-- Roua -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="roua" data-project-name="Roua"></script>
+
+<!-- Doco -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="doco" data-project-name="Doco"></script>
+
+<!-- ATHAR -->
+<script type="module" src="https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/site-tracker.js" data-project-id="athar" data-project-name="ATHAR"></script>
+```
+
+For a framework-based site, add the same script tag to its root HTML template or shared layout. Each project repository needs its own commit and deployment containing its tag.
+
 ## What the analytics counts mean
 
 - Portfolio visitors are approximate unique browser IDs, not verified people.
