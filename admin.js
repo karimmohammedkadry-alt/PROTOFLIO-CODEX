@@ -22,7 +22,7 @@ let searchTerm = "";
 let currentUser = null;
 let currentRole = "guest";
 const OWNER_UID = "Fi1BB95x6ic1KjEtb7FPpihng6g2";
-const pageIds = ["overview","appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
+const pageIds = ["overview","appearance","shortcuts","portfolio-settings","notifications","accounts","security","analytics"];
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -185,13 +185,13 @@ function renderActivity(){const target=$("#activity-list");if(!target)return;con
 
 // Page navigation: keep all pages inside the same workspace column.
 function showDashboardPage(page){
-  const allowed=["overview","projects","new-project","appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
+  const allowed=["overview","projects","new-project","appearance","shortcuts","portfolio-settings","notifications","accounts","security","analytics"];
   if(!allowed.includes(page))page="overview";
   if(page==="accounts"&&currentRole!=="owner")page="overview";
   if(["portfolio-settings","analytics"].includes(page)&&!["owner","admin"].includes(currentRole))page="overview";
   document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
   const overview=$("#page-overview");
-  const settings=["appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
+  const settings=["appearance","shortcuts","portfolio-settings","notifications","accounts","security","analytics"];
   settings.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
   overview?.classList.toggle("hidden",settings.includes(page));
   if(page==="projects")$("#archive")?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -421,3 +421,15 @@ async function loadAnalytics(){
   }
 }
 $("#refresh-analytics")?.addEventListener("click",loadAnalytics);
+
+$("#telegram-test")?.addEventListener("click",async()=>{
+  const button=$("#telegram-test");button.disabled=true;status($("#telegram-status"),"Sending test notification…");
+  try{
+    const response=await fetch("https://protoflio-codex.vercel.app/api/telegram-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page:"test",title:"Dashboard test"})});
+    const result=await response.json().catch(()=>({}));
+    if(response.ok&&result.sent)status($("#telegram-status"),"Test message sent. Check your Telegram bot chat.","success");
+    else if(result.configured===false)status($("#telegram-status"),"Add TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in Vercel, then redeploy.","error");
+    else status($("#telegram-status"),"Could not send the test. Check the Vercel function logs and bot setup.","error");
+  }catch(error){status($("#telegram-status"),"Notification endpoint unavailable. Wait for the Vercel deployment to finish.","error");}
+  finally{button.disabled=false;}
+});
