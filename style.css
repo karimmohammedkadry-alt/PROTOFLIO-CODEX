@@ -68,3 +68,19 @@ button,a{ -webkit-tap-highlight-color:transparent }
 @media(max-width:800px){.project-visual.screenshot-visual,.project-large .project-visual.screenshot-visual{aspect-ratio:1.35}}
 @media(max-width:560px){.project-list{gap:34px}.project-visual.screenshot-visual,.project-large .project-visual.screenshot-visual{aspect-ratio:1.12}.project-visual.screenshot-visual .project-tag{bottom:10px;left:10px}}
 @media(prefers-reduced-motion:reduce){.project-screenshot,.project-info,.project-info h3{transition:none}}
+
+
+/* CODEX searchable work archive */
+.portfolio-search-wrap{display:grid;grid-template-columns:auto minmax(180px,1fr) auto;align-items:center;gap:18px;margin:2.5rem 0 3rem;padding:15px 0;border-top:1px solid rgba(88,21,44,.22);border-bottom:1px solid rgba(88,21,44,.22)}
+.portfolio-search-label,.portfolio-search-count{font:10px var(--mono);letter-spacing:.14em;color:var(--burgundy,#58152c)}
+.portfolio-search-wrap input{width:100%;border:0;border-bottom:1px solid rgba(88,21,44,.3);background:transparent;padding:13px 4px;color:inherit;font:500 16px var(--sans);outline:none}
+.portfolio-search-wrap input:focus{border-color:var(--burgundy,#58152c);box-shadow:0 2px 0 var(--burgundy,#58152c)}
+.portfolio-search-wrap input::placeholder{opacity:.48}
+.portfolio-search-count{white-space:nowrap;opacity:.65}
+.portfolio-no-results{grid-column:1/-1;padding:40px 0;font:11px var(--mono);letter-spacing:.12em;opacity:.65}
+.project{animation:portfolio-card-in .55s both}
+.project:nth-child(2){animation-delay:.04s}.project:nth-child(3){animation-delay:.08s}.project:nth-child(4){animation-delay:.12s}
+@keyframes portfolio-card-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.project:focus-visible{outline:2px solid var(--burgundy,#58152c);outline-offset:6px}
+@media(max-width:620px){.portfolio-search-wrap{grid-template-columns:1fr auto;gap:8px 14px}.portfolio-search-label{grid-column:1/-1}.portfolio-search-wrap input{font-size:14px}.portfolio-search-count{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.project{animation:none!important}}
