@@ -154,9 +154,18 @@ projectForm.addEventListener("submit",async event=>{
   if(!data.name||!data.category||!Number.isFinite(data.order)||data.order<1){status($("#form-status"),"Complete the required fields.","error");return;}
   const button=$("#save-project");button.disabled=true;
   try {
-    const selectedFile=f.imageFile.files?.[0];\n    if(selectedFile){\n      status($("#upload-status"),"Uploading image…");\n      const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-80);\n      const imageRef=storageRef(storage,`project-images/${currentUser.uid}/${Date.now()}-${safeName}`);\n      await uploadBytes(imageRef,selectedFile,{contentType:selectedFile.type,cacheControl:"public,max-age=31536000"});\n      data.image=await getDownloadURL(imageRef);\n    }\n    if(f.id.value) await updateDoc(doc(db,"projects",f.id.value),data);
+    const selectedFile=f.imageFile.files?.[0];
+    if(selectedFile){
+      status($("#upload-status"),"Uploading image…");
+      const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-80);
+      const imageRef=storageRef(storage,`project-images/${currentUser.uid}/${Date.now()}-${safeName}`);
+      await uploadBytes(imageRef,selectedFile,{contentType:selectedFile.type,cacheControl:"public,max-age=31536000"});
+      data.image=await getDownloadURL(imageRef);
+    }
+    if(f.id.value) await updateDoc(doc(db,"projects",f.id.value),data);
     else await addDoc(projectsRef,data);
-    status($("#form-status"),"Saved successfully.","success");\n    status($("#upload-status"),"");
+    status($("#form-status"),"Saved successfully.","success");
+    status($("#upload-status"),"");
     await loadProjects();resetForm();
   } catch(error) { status($("#form-status"),"Save failed. Check your connection and Firestore rules.","error"); }
   finally { button.disabled=false; }
