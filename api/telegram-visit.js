@@ -48,6 +48,7 @@ module.exports = async function handler(req, res) {
 
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const isProject = body.page === "project";
+  const isTest = body.page === "test";
   const projectName = String(body.projectName || "").replace(/[<>]/g, "").slice(0, 70);
   const title = String(body.title || "CODEX Portfolio").replace(/[<>]/g, "").slice(0, 100);
   const message = isProject
