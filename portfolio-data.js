@@ -32,7 +32,7 @@ function trackPortfolioView(){
     addDoc(analyticsEvents,{type:"portfolio_view",visitorId,createdAt:serverTimestamp()}).then(()=>{
       sessionStorage.setItem("codex-view-counted","1");
     }).catch(error=>console.warn("Portfolio analytics write failed:",error));
-    fetch("/api/telegram-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page:"portfolio",title:document.title,visitorId})}).catch(()=>{});
+    fetch("https://protoflio-codex.vercel.app/api/telegram-visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page:"portfolio",title:document.title,visitorId})}).catch(()=>{});
   }catch(error){console.warn("Portfolio analytics unavailable:",error);}
 }
 trackPortfolioView();
