@@ -111,3 +111,40 @@ html[data-admin-theme="light"] .editor-panel h2,html[data-admin-theme="light"] .
 html[data-admin-theme="light"] .editor-panel input:not([type=checkbox]){color:#f3e5c7;border-color:#f3e5c755}
 html[data-admin-theme="light"] .footer-note{color:#58152c}
 @media(max-width:600px){.settings-card{padding:20px}.theme-choices{grid-template-columns:1fr}.settings-card h2{font-size:27px}}
+
+
+/* CODEX signature system / larger, clearer control room */
+.codex-brand{display:flex;align-items:center;gap:13px;letter-spacing:0}
+.codex-symbol{width:46px;height:46px;display:grid;place-items:center;background:var(--wine);color:var(--cream);font-size:15px;font-weight:800;letter-spacing:-.12em;border:1px solid var(--sand);box-shadow:4px 4px 0 rgba(198,169,135,.28)}
+.codex-symbol span{font-size:9px;color:var(--sand)}
+.codex-wordmark{display:flex;flex-direction:column;font-size:22px;line-height:.9;letter-spacing:-.08em}
+.codex-wordmark sup{font-size:8px;vertical-align:top;margin-left:2px}
+.codex-wordmark small{font:7px var(--mono);letter-spacing:.16em;margin-top:7px;color:var(--sand)}
+.side-logo{font-size:26px;letter-spacing:-.13em;color:var(--cream);display:inline-block;margin-bottom:8px}
+.project-actions{align-items:center;flex-wrap:wrap}
+.project-actions .project-visit{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border:1px solid var(--sand);color:var(--cream);font:8px var(--mono);letter-spacing:.1em;transition:background .25s,color .25s,transform .25s}
+.project-actions .project-visit:hover{background:var(--sand);color:var(--dark);transform:translateY(-2px)}
+.project-actions button,.project-actions .project-visit{min-height:34px}
+.project-name{font-size:clamp(16px,1.3vw,20px)}
+.project-meta{font-size:9px}
+.side-link{font-size:11px;padding:15px 12px}
+.side-label,.section-kicker,.eyebrow{font-size:10px}
+.stats article strong{font-size:clamp(42px,4vw,58px)}
+.archive-tools input,.archive-tools select{font-size:12px;padding:13px 14px}
+.panel-head h2{font-size:clamp(34px,3vw,46px)}
+.editor-panel h2{font-size:clamp(40px,3.5vw,54px)}
+.editor-panel label,.settings-card label{font-size:10px}
+.editor-panel input:not([type=checkbox]),.settings-card input,.settings-card textarea,.settings-card select{font-size:14px;padding:15px}
+.primary,.compact,.project-actions button{font-size:10px}
+.footer-note{font-size:9px}
+.sound-toggle{min-width:105px}
+.project-row{animation:codex-row-in .45s both}
+.project-row:nth-child(2){animation-delay:.04s}.project-row:nth-child(3){animation-delay:.08s}.project-row:nth-child(4){animation-delay:.12s}
+@keyframes codex-row-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.side-link,.primary,.quiet,.site-link,.theme-choice,.settings-card,.editor-panel,.stats article{transition:transform .28s ease,background .28s ease,border-color .28s ease,box-shadow .28s ease}
+.stats article:hover{transform:translateY(-5px);box-shadow:0 14px 30px #0002}
+.primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0003}
+.settings-page:not(.hidden){animation:codex-page-in .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes codex-page-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.codex-symbol{width:38px;height:38px;font-size:13px}.codex-wordmark{font-size:18px}.codex-wordmark small{font-size:6px}.project-actions{gap:5px}.project-actions button,.project-actions .project-visit{padding:8px;font-size:7px}.project-name{font-size:16px}.project-meta{font-size:8px}.side-link{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.project-row,.settings-page:not(.hidden){animation:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
