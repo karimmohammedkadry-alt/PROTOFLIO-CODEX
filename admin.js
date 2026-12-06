@@ -190,7 +190,14 @@ function renderActivity(){const target=$("#activity-list");if(!target)return;con
 
 
 // Page navigation: keep all pages inside the same workspace column.
+let pageTransitionTimer=null;
 function animateDashboardPage(){
+  const transition=$("#page-transition");
+  if(transition){
+    transition.classList.add("is-active");
+    window.clearTimeout(pageTransitionTimer);
+    pageTransitionTimer=window.setTimeout(()=>transition.classList.remove("is-active"),360);
+  }
   const progress=$("#route-progress");
   if(progress){progress.classList.remove("is-loading");void progress.offsetWidth;progress.classList.add("is-loading");}
   const active=document.querySelector(".settings-page:not(.hidden),#page-overview:not(.hidden)");
