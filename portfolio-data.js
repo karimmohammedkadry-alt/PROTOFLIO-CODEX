@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, onSnapshot, query, where, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app=initializeApp(firebaseConfig);
@@ -18,6 +18,22 @@ async function applyPortfolioSettings(){
   }catch(error){console.warn("CODEX portfolio settings unavailable:",error);}
 }
 applyPortfolioSettings();
+
+const analyticsEvents=collection(db,"analyticsEvents");
+function getVisitorId(){
+  let id=localStorage.getItem("codex-visitor-id");
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2))+Math.random().toString(36).slice(2,8);localStorage.setItem("codex-visitor-id",id);}
+  return id;
+}
+function trackPortfolioView(){
+  try{
+    if(sessionStorage.getItem("codex-view-counted")==="1")return;
+    sessionStorage.setItem("codex-view-counted","1");
+    addDoc(analyticsEvents,{type:"portfolio_view",visitorId:getVisitorId(),createdAt:serverTimestamp()}).catch(()=>{});
+  }catch(error){/* Analytics is optional and must never block the portfolio. */}
+}
+trackPortfolioView();
+
 
 if(list){
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -42,6 +58,7 @@ if(list){
         <div class="project-info"><h3>${escapeHtml(p.name)}</h3><span>${String(i+1).padStart(2,"0")} / ${String(projects.length).padStart(2,"0")}</span><span class="project-arrow">↗</span></div>
       </a>`;
     }).join("");
+    list.querySelectorAll("a.project").forEach(anchor=>anchor.addEventListener("click",()=>{\n      try{const p=allProjects.find(item=>httpsUrl(item.url)===anchor.href);if(p)addDoc(analyticsEvents,{type:"project_visit",projectId:String(p.id),projectName:String(p.name||"").slice(0,70),visitorId:getVisitorId(),createdAt:serverTimestamp()}).catch(()=>{});}catch(error){}\n    },{passive:true}));
     if("IntersectionObserver" in window){
       const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible","is-visible");observer.unobserve(entry.target);}}),{threshold:.12});
       list.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
