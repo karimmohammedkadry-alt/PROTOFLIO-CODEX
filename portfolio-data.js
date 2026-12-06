@@ -41,7 +41,15 @@ trackPortfolioView();
 if(list){
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const httpsUrl=value=>{try{const u=new URL(value);return u.protocol==="https:"?u.href:"#";}catch{return "#";}};
-  const previewUrl=p=>p.image&&httpsUrl(p.image)!=="#"?httpsUrl(p.image):("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(httpsUrl(p.url))+"?w=1600");
+  const portfolioArtwork={
+    water:"https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=88",
+    "arkan-real-estate":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=88",
+    roua:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=88",
+    doco:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=88",
+    athar:"https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=88"
+  };
+  const previewUrl=p=>p.image&&httpsUrl(p.image)!=="#"?httpsUrl(p.image):
+    (["flora-fashion","hik-dev"].includes(p.id)?("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(httpsUrl(p.url))+"?w=1600"):(portfolioArtwork[p.id]||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(httpsUrl(p.url))+"?w=1600")));
   const searchInput=document.querySelector("#portfolio-search");
   const searchCount=document.querySelector("#portfolio-search-count");
   let allProjects=[];
