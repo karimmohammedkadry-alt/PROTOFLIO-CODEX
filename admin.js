@@ -20,6 +20,8 @@ let projects = [];
 let activeFilter = "all";
 let searchTerm = "";
 let currentUser = null;
+let currentRole = "guest";
+const OWNER_UID = "Fi1BB95x6ic1KjEtb7FPpihng6g2";
 const pageIds = ["overview","appearance","portfolio-settings","accounts","security"];
 
 const starterProjects = [
@@ -59,11 +61,21 @@ $("#cancel-edit").addEventListener("click",resetForm);
 onAuthStateChanged(auth, async user => {
   currentUser = user || null;
   if (!user) {
+    currentRole = "guest";
     loginView.classList.remove("hidden");
     dashboardView.classList.add("hidden");
     $("#logout").classList.add("hidden");
     return;
   }
+  const tokenInfo = await user.getIdTokenResult();
+  currentRole = user.uid === OWNER_UID ? "owner" : (tokenInfo.claims.codexRole || "guest");
+  if (!["owner","admin","editor"].includes(currentRole)) {
+    status($("#login-status"),"This account does not have dashboard access.","error");
+    await signOut(auth);
+    return;
+  }
+  document.querySelectorAll('[data-page="accounts"]').forEach(el=>el.classList.toggle("hidden",currentRole!=="owner"));
+  document.querySelectorAll('[data-page="portfolio-settings"]').forEach(el=>el.classList.toggle("hidden",!["owner","admin"].includes(currentRole)));
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
@@ -100,7 +112,7 @@ function renderProjects() {
   list.innerHTML=visible.map((p,i)=>`
     <article class="project-row"><span class="project-number">${String(i+1).padStart(2,"0")}</span><img class="project-thumb" src="${escapeHtml(p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url||"")+"?w=180"))}" alt="" loading="lazy"><div><div class="project-name">${escapeHtml(p.name)}</div><span class="project-meta">${escapeHtml(p.category||"PROJECT")} · ${escapeHtml(p.url||"")}</span></div><div class="project-actions"><span class="state ${p.published?"":"draft"}">${p.published?"LIVE":"DRAFT"}</span><a class="project-visit" href="${escapeHtml(safeUrl(p.url)||"#")}" target="_blank" rel="noopener noreferrer" aria-label="Visit ${escapeHtml(p.name)} website">VISIT ↗</a><button type="button" data-edit="${escapeHtml(p.id)}">EDIT</button><button type="button" data-delete="${escapeHtml(p.id)}">DELETE</button></div></article>`).join("");
   list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
-  list.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeProject(b.dataset.delete)));
+  list.querySelectorAll("[data-delete]").forEach(b=>{if(currentRole==="editor"){b.classList.add("hidden");return;}b.addEventListener("click",()=>removeProject(b.dataset.delete));});
   renderActivity();
 }
 
@@ -224,4 +236,49 @@ $("#account-form")?.addEventListener("submit",async event=>{
     f.reset();status($("#account-status"),"Account created successfully.","success");
   }catch(error){status($("#account-status"),error.message||"Account creation failed.","error");}
   finally{button.disabled=false;}
+});
+
+
+// Optional interface sounds: only enabled after an explicit user action.
+let codexAudioContext = null;
+let soundEnabled = localStorage.getItem("codex-admin-sound") === "on";
+function syncSoundButton() {
+  const button = $("#sound-toggle");
+  if (!button) return;
+  button.textContent = soundEnabled ? "♫ SOUND ON" : "♫ SOUND OFF";
+  button.setAttribute("aria-pressed", String(soundEnabled));
+}
+function playUiSound(kind = "tap") {
+  if (!soundEnabled) return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!codexAudioContext) codexAudioContext = new AudioContextClass();
+    if (codexAudioContext.state === "suspended") codexAudioContext.resume();
+    const oscillator = codexAudioContext.createOscillator();
+    const gain = codexAudioContext.createGain();
+    const now = codexAudioContext.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(kind === "success" ? 660 : kind === "nav" ? 440 : 520, now);
+    oscillator.frequency.exponentialRampToValueAtTime(kind === "success" ? 880 : kind === "nav" ? 520 : 390, now + .07);
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.035, now + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .12);
+    oscillator.connect(gain);
+    gain.connect(codexAudioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .13);
+  } catch (error) { /* Sound must never block an action. */ }
+}
+syncSoundButton();
+$("#sound-toggle")?.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("codex-admin-sound", soundEnabled ? "on" : "off");
+  syncSoundButton();
+  if (soundEnabled) playUiSound("success");
+});
+document.addEventListener("click", event => {
+  if (event.target.closest("button,.side-link,.project-visit")) {
+    playUiSound(event.target.closest(".side-link") ? "nav" : "tap");
+  }
 });
