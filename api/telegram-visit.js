@@ -52,10 +52,10 @@ module.exports = async function handler(req, res) {
   const projectName = String(body.projectName || "").replace(/[<>]/g, "").slice(0, 70);
   const title = String(body.title || "CODEX Portfolio").replace(/[<>]/g, "").slice(0, 100);
   const message = isTest
-    ? "CODEX · TEST NOTIFICATION\\nYour Telegram integration is connected.\\nTime: " + new Date().toISOString()
+    ? "CODEX · TEST NOTIFICATION\nYour Telegram integration is connected.\nTime: " + new Date().toISOString()
     : isProject
-      ? "CODEX · PROJECT VISIT\\nProject: " + (projectName || "External project") + "\\nTime: " + new Date().toISOString()
-      : "CODEX · NEW PORTFOLIO VISIT\\nPage: " + title + "\\nTime: " + new Date().toISOString();
+      ? "CODEX · PROJECT VISIT\nProject: " + (projectName || "External project") + "\nTime: " + new Date().toISOString()
+      : "CODEX · NEW PORTFOLIO VISIT\nPage: " + title + "\nTime: " + new Date().toISOString();
 
   try {
     const response = await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
