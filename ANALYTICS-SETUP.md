@@ -11,7 +11,7 @@ Add both to Production and Preview, save, then redeploy. Never paste either valu
 
 Start a private chat with your bot and press Start before testing. The notification endpoint sends a minimal page/project notification; it does not send visitor names, IP addresses, or browser IDs to Telegram. The endpoint has a basic per-instance rate limit. For a high-traffic public deployment, move rate limiting to a shared store.
 
-## Count actual visits on each external project website
+## Projects already connected\n\nThe tracker script has been added to the root `index.html` of HIK-DEV, WATER, Flora Fashion Hijab, Arkan Real Estate, Doco, and Roua. Their hosting providers need to finish their normal Git deployments before new site visits appear. ATHAR is not connected yet because its source repository was not found in the available GitHub repositories.\n\n## Count actual visits on each external project website
 
 The portfolio can count its own visits and clicks immediately. An external site's actual visits can only be counted after installing the tracker on that site's code.
 
