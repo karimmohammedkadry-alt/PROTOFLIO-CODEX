@@ -84,3 +84,14 @@ button,a{ -webkit-tap-highlight-color:transparent }
 .project:focus-visible{outline:2px solid var(--burgundy,#58152c);outline-offset:6px}
 @media(max-width:620px){.portfolio-search-wrap{grid-template-columns:1fr auto;gap:8px 14px}.portfolio-search-label{grid-column:1/-1}.portfolio-search-wrap input{font-size:14px}.portfolio-search-count{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.project{animation:none!important}}
+
+
+/* CODEX responsive logo + cross-device layout corrections */
+.portfolio-brand{display:flex;align-items:center;width:clamp(210px,25vw,330px);max-width:45vw;min-width:0}
+.portfolio-brand img{display:block;width:100%;height:auto;max-height:60px;object-fit:contain;object-position:left center}
+.topbar{gap:20px}
+.topbar nav{align-items:center;flex-wrap:nowrap}
+img{max-width:100%}
+@media(max-width:800px){.portfolio-brand{width:clamp(190px,30vw,260px)}.portfolio-brand img{max-height:48px}.topbar{padding-inline:4vw}.topbar nav{gap:16px}}
+@media(max-width:560px){.portfolio-brand{width:clamp(180px,55vw,230px);max-width:65vw}.portfolio-brand img{max-height:45px}.topbar{padding-inline:5vw}.topbar nav{top:65px;z-index:10}.menu-toggle{flex:0 0 auto}.hero-meta{gap:14px}.hero-meta span{min-width:0}.hero-title{max-width:100%;overflow-wrap:anywhere}.hero-stamp{right:0}.section-head{grid-template-columns:1fr}.section-head .eyebrow{grid-column:auto}.section-note{justify-self:start}.project-info{flex-wrap:wrap}.project-info h3{min-width:0;overflow-wrap:anywhere}.project-info>span:not(.project-arrow){margin-left:auto}.project-arrow{margin-left:4px}.contact-block>a{overflow-wrap:anywhere}.footer-note,footer{padding-inline:5vw}}
+@media(max-width:360px){.portfolio-brand{width:175px}.hero-title{font-size:17vw}.hero-meta{font-size:7px}}
