@@ -22,7 +22,7 @@ let searchTerm = "";
 let currentUser = null;
 let currentRole = "guest";
 const OWNER_UID = "Fi1BB95x6ic1KjEtb7FPpihng6g2";
-const pageIds = ["overview","appearance","portfolio-settings","accounts","security","analytics"];
+const pageIds = ["overview","appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -84,7 +84,7 @@ onAuthStateChanged(auth, async user => {
   armDashboardSession();
   await loadProjects();
   await loadPortfolioSettings();
-  applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
+  applyTheme(localStorage.getItem("codex-admin-theme") || "codex");
   showDashboardPage(location.hash.replace(/^#/,"") || "overview");
 });
 
@@ -185,13 +185,13 @@ function renderActivity(){const target=$("#activity-list");if(!target)return;con
 
 // Page navigation: keep all pages inside the same workspace column.
 function showDashboardPage(page){
-  const allowed=["overview","projects","new-project","appearance","portfolio-settings","accounts","security","analytics"];
+  const allowed=["overview","projects","new-project","appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
   if(!allowed.includes(page))page="overview";
   if(page==="accounts"&&currentRole!=="owner")page="overview";
   if(["portfolio-settings","analytics"].includes(page)&&!["owner","admin"].includes(currentRole))page="overview";
   document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item.dataset.page===page));
   const overview=$("#page-overview");
-  const settings=["appearance","portfolio-settings","accounts","security","analytics"];
+  const settings=["appearance","shortcuts","portfolio-settings","accounts","security","analytics"];
   settings.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
   overview?.classList.toggle("hidden",settings.includes(page));
   if(page==="projects")$("#archive")?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -205,13 +205,64 @@ document.querySelectorAll(".side-link[data-page]").forEach(link=>link.addEventLi
   showDashboardPage(link.dataset.page);
 }));
 
+const THEMES=["codex","dark","black","white","light","navy"];
+
+const DEFAULT_SHORTCUTS={overview:"alt+1",projects:"alt+2",analytics:"alt+3","new-project":"alt+n",search:"ctrl+k"};
+function readShortcuts(){try{return {...DEFAULT_SHORTCUTS,...JSON.parse(localStorage.getItem("codex-shortcuts")||"{}")};}catch{return {...DEFAULT_SHORTCUTS};}}
+let dashboardShortcuts=readShortcuts();
+const shortcutLabel=value=>value.split("+").map(part=>({ctrl:"Ctrl",alt:"Alt",shift:"Shift",meta:"⌘"}[part]||part.toUpperCase())).join(" + ");
+function renderShortcuts(){
+  document.querySelectorAll("[data-shortcut]").forEach(button=>button.textContent=shortcutLabel(dashboardShortcuts[button.dataset.shortcut]||DEFAULT_SHORTCUTS[button.dataset.shortcut]));
+}
+document.querySelectorAll("[data-shortcut]").forEach(button=>button.addEventListener("click",()=>{
+  const action=button.dataset.shortcut;
+  button.textContent="PRESS KEYS…";
+  const capture=event=>{
+    event.preventDefault();event.stopPropagation();
+    if(["Alt","Control","Shift","Meta"].includes(event.key))return;
+    const parts=[];if(event.ctrlKey)parts.push("ctrl");if(event.altKey)parts.push("alt");if(event.shiftKey)parts.push("shift");if(event.metaKey)parts.push("meta");
+    const key=event.key.toLowerCase();
+    if(["escape","tab"].includes(key)){document.removeEventListener("keydown",capture,true);renderShortcuts();return;}
+    parts.push(key.length===1?key:key.replace(/^arrow/,""));
+    const combo=parts.join("+");
+    if(Object.entries(dashboardShortcuts).some(([other,value])=>other!==action&&value===combo)){
+      status($("#shortcut-status"),"That shortcut is already assigned. Choose another combination.","error");
+      document.removeEventListener("keydown",capture,true);renderShortcuts();return;
+    }
+    dashboardShortcuts[action]=combo;
+    localStorage.setItem("codex-shortcuts",JSON.stringify(dashboardShortcuts));
+    status($("#shortcut-status"),"Shortcut saved.","success");
+    document.removeEventListener("keydown",capture,true);renderShortcuts();
+  };
+  document.addEventListener("keydown",capture,true);
+}));
+$("#reset-shortcuts")?.addEventListener("click",()=>{
+  dashboardShortcuts={...DEFAULT_SHORTCUTS};localStorage.setItem("codex-shortcuts",JSON.stringify(dashboardShortcuts));renderShortcuts();status($("#shortcut-status"),"Default shortcuts restored.","success");
+});
+renderShortcuts();
+document.addEventListener("keydown",event=>{
+  if(event.repeat||event.isComposing)return;
+  const target=event.target;
+  const typing=target&&(["INPUT","TEXTAREA","SELECT"].includes(target.tagName)||target.isContentEditable);
+  const parts=[];if(event.ctrlKey)parts.push("ctrl");if(event.altKey)parts.push("alt");if(event.shiftKey)parts.push("shift");if(event.metaKey)parts.push("meta");
+  const key=event.key.toLowerCase();parts.push(key.length===1?key:key.replace(/^arrow/,""));
+  const combo=parts.join("+");
+  const action=Object.keys(dashboardShortcuts).find(name=>dashboardShortcuts[name]===combo);
+  if(!action)return;
+  if(typing&&action!=="search")return;
+  event.preventDefault();
+  if(action==="search"){const field=$("#project-search")||$("#archive-search")||$("#project-filter-search");field?.focus();return;}
+  showDashboardPage(action);
+});
 function applyTheme(theme){
+  if(!THEMES.includes(theme))theme="codex";
   document.documentElement.dataset.adminTheme=theme;
   localStorage.setItem("codex-admin-theme",theme);
-  const toggle=$("#theme-toggle"); if(toggle)toggle.textContent=theme==="dark"?"☼ LIGHT":"◐ DARK";
+  const toggle=$("#theme-toggle");
+  if(toggle){toggle.textContent=theme==="light"||theme==="white"?"◐ DARK":"☼ LIGHT";toggle.setAttribute("aria-label","Current theme: "+theme);}
   document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("selected",b.dataset.themeChoice===theme));
 }
-$("#theme-toggle")?.addEventListener("click",()=>applyTheme(document.documentElement.dataset.adminTheme==="dark"?"light":"dark"));
+$("#theme-toggle")?.addEventListener("click",()=>applyTheme(["light","white"].includes(document.documentElement.dataset.adminTheme)?"codex":"light"));
 document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeChoice)));
 
 const imageFileInput=projectForm.elements.imageFile;
@@ -331,30 +382,30 @@ async function loadAnalytics(){
     const snapshot=await getDocs(analyticsRef);
     const events=snapshot.docs.map(d=>d.data());
     const portfolioViews=events.filter(e=>e.type==="portfolio_view");
-    const portfolioVisitors=new Set(portfolioViews.map(e=>e.visitorId).filter(Boolean)).size;
+    const uniquePortfolioVisitors=new Set(portfolioViews.map(e=>e.visitorId).filter(Boolean)).size;
     const outboundClicks=events.filter(e=>e.type==="project_visit");
     const siteViews=events.filter(e=>e.type==="project_site_view");
-    const uniqueSiteVisitors=new Set(siteViews.map(e=>e.visitorId).filter(Boolean)).size;
+    const uniqueSiteVisitors=new Set(siteViews.map(e=>e.projectId+"::"+e.visitorId).filter(Boolean)).size;
     const perProject={};
-    siteViews.forEach(e=>{
-      const key=e.projectId||"unknown";
-      if(!perProject[key])perProject[key]=new Set();
-      if(e.visitorId)perProject[key].add(e.visitorId);
-    });
+    const clicksByProject={};
+    siteViews.forEach(e=>{const key=e.projectId||"unknown";if(!perProject[key])perProject[key]=new Set();if(e.visitorId)perProject[key].add(e.visitorId);});
+    outboundClicks.forEach(e=>{const key=e.projectId||"unknown";clicksByProject[key]=(clicksByProject[key]||0)+1;});
     const set=(selector,value)=>{const el=$(selector);if(el)el.textContent=String(value).padStart(2,"0");};
-    set("#portfolio-views",portfolioVisitors);
+    set("#portfolio-views",uniquePortfolioVisitors);
     set("#project-visits",outboundClicks.length);
     set("#project-site-visitors",uniqueSiteVisitors);
-    set("#analytics-total-views",portfolioVisitors);
+    set("#analytics-total-views",portfolioViews.length);
     set("#analytics-total-clicks",outboundClicks.length);
     set("#analytics-site-visitors",uniqueSiteVisitors);
-    set("#analytics-tracked-projects",Object.keys(perProject).length);
+    set("#analytics-tracked-projects",new Set([...Object.keys(perProject),...Object.keys(clicksByProject)]).size);
+    const summary=$("#analytics-summary");
+    if(summary)summary.textContent=uniquePortfolioVisitors+" unique portfolio visitors · "+portfolioViews.length+" recorded page views";
     if(target){
-      const ordered=[...projects].sort((a,b)=>(perProject[b.id]?.size||0)-(perProject[a.id]?.size||0));
-      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(perProject[p.id]?.size||0).padStart(2,"0")+' <small>VISITORS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
+      const ordered=[...projects].sort((a,b)=>(clicksByProject[b.id]||0)-(clicksByProject[a.id]||0));
+      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+(clicksByProject[p.id]||0)+' <small>CLICKS</small> · '+(perProject[p.id]?.size||0)+' <small>SITE VISITORS*</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
     }
   }catch(error){
-    if(target)target.innerHTML='<p class="status error">Analytics are unavailable. Publish the updated Firestore rules and configure Firebase App Check before relying on public event counts.</p>';
+    if(target)target.innerHTML='<p class="status error">Analytics are unavailable. Check Firestore rules and App Check configuration.</p>';
   }
 }
 $("#refresh-analytics")?.addEventListener("click",loadAnalytics);
