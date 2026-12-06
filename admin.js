@@ -399,7 +399,19 @@ async function loadAnalytics(){
     set("#analytics-site-visitors",uniqueSiteVisitors);
     set("#analytics-tracked-projects",new Set([...Object.keys(perProject),...Object.keys(clicksByProject)]).size);
     const summary=$("#analytics-summary");
-    if(summary)summary.textContent=uniquePortfolioVisitors+" unique portfolio visitors · "+portfolioViews.length+" recorded page views";
+    if(summary)summary.textContent=uniquePortfolioVisitors+" unique portfolio visitors · "+portfolioViews.length+" recorded page views · "+outboundClicks.length+" outbound clicks";
+    const trend=$("#analytics-trend");
+    const weekTotal=$("#analytics-week-total");
+    if(trend){
+      const days=Array.from({length:7},(_,i)=>{const date=new Date();date.setHours(0,0,0,0);date.setDate(date.getDate()-(6-i));return date;});
+      const counts=days.map(day=>portfolioViews.filter(event=>{
+        const stamp=event.createdAt?.toDate?event.createdAt.toDate():event.createdAt?.seconds?new Date(event.createdAt.seconds*1000):null;
+        return stamp&&stamp.toDateString()===day.toDateString();
+      }).length);
+      const max=Math.max(1,...counts);
+      trend.innerHTML=days.map((day,i)=>'<div class="trend-day"><span class="trend-bar-track"><i style="height:'+Math.max(4,counts[i]/max*100)+'%"></i></span><b>'+counts[i]+'</b><small>'+day.toLocaleDateString(undefined,{weekday:"short"}).toUpperCase()+'</small></div>').join("");
+      if(weekTotal)weekTotal.textContent=counts.reduce((sum,n)=>sum+n,0)+" VIEWS";
+    }
     if(target){
       const ordered=[...projects].sort((a,b)=>(clicksByProject[b.id]||0)-(clicksByProject[a.id]||0));
       target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+(clicksByProject[p.id]||0)+' <small>CLICKS</small> · '+(perProject[p.id]?.size||0)+' <small>SITE VISITORS*</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
