@@ -58,7 +58,9 @@ if(list){
         <div class="project-info"><h3>${escapeHtml(p.name)}</h3><span>${String(i+1).padStart(2,"0")} / ${String(projects.length).padStart(2,"0")}</span><span class="project-arrow">↗</span></div>
       </a>`;
     }).join("");
-    list.querySelectorAll("a.project").forEach(anchor=>anchor.addEventListener("click",()=>{\n      try{const p=allProjects.find(item=>httpsUrl(item.url)===anchor.href);if(p)addDoc(analyticsEvents,{type:"project_visit",projectId:String(p.id),projectName:String(p.name||"").slice(0,70),visitorId:getVisitorId(),createdAt:serverTimestamp()}).catch(()=>{});}catch(error){}\n    },{passive:true}));
+    list.querySelectorAll("a.project").forEach(anchor=>anchor.addEventListener("click",()=>{
+      try{const p=allProjects.find(item=>httpsUrl(item.url)===anchor.href);if(p)addDoc(analyticsEvents,{type:"project_visit",projectId:String(p.id),projectName:String(p.name||"").slice(0,70),visitorId:getVisitorId(),createdAt:serverTimestamp()}).catch(()=>{});}catch(error){}
+    },{passive:true}));
     if("IntersectionObserver" in window){
       const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible","is-visible");observer.unobserve(entry.target);}}),{threshold:.12});
       list.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
