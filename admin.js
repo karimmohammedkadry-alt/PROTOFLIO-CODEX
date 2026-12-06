@@ -7,7 +7,8 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);\nconst storage = getStorage(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
 const projectsRef = collection(db, "projects");
 const $ = (s) => document.querySelector(s);
 const loginView = $("#login-view");
@@ -17,7 +18,9 @@ const projectForm = $("#project-form");
 const list = $("#project-list");
 let projects = [];
 let activeFilter = "all";
-let searchTerm = "";\nlet currentUser = null;\nconst pageIds = ["overview","appearance","portfolio-settings","accounts","security"];
+let searchTerm = "";
+let currentUser = null;
+const pageIds = ["overview","appearance","portfolio-settings","accounts","security"];
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -53,7 +56,8 @@ $("#logout").addEventListener("click",()=>signOut(auth));
 $("#new-project").addEventListener("click",resetForm);
 $("#cancel-edit").addEventListener("click",resetForm);
 
-onAuthStateChanged(auth, async user => {\n  currentUser = user || null;
+onAuthStateChanged(auth, async user => {
+  currentUser = user || null;
   if (!user) {
     loginView.classList.remove("hidden");
     dashboardView.classList.add("hidden");
@@ -63,7 +67,9 @@ onAuthStateChanged(auth, async user => {\n  currentUser = user || null;
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
-  await loadProjects();\n  loadPortfolioSettings();\n  applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
+  await loadProjects();
+  loadPortfolioSettings();
+  applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
 });
 
 async function loadProjects() {
@@ -114,7 +120,8 @@ function editProject(id) {
   projectForm.elements.name.value=p.name||"";
   projectForm.elements.url.value=p.url||"";
   projectForm.elements.category.value=p.category||"";
-  projectForm.elements.image.value=p.image||"";\n  const preview=$("#image-preview"); if(preview && p.image){preview.src=p.image;preview.classList.remove("hidden");}
+  projectForm.elements.image.value=p.image||"";
+  const preview=$("#image-preview"); if(preview && p.image){preview.src=p.image;preview.classList.remove("hidden");}
   projectForm.elements.order.value=p.order||1;
   projectForm.elements.published.checked=p.published===true;
   $("#form-kicker").textContent="PROJECT / EDIT";
