@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -22,7 +22,7 @@ let searchTerm = "";
 let currentUser = null;
 let currentRole = "guest";
 const OWNER_UID = "Fi1BB95x6ic1KjEtb7FPpihng6g2";
-const pageIds = ["overview","appearance","portfolio-settings","accounts","security"];
+const pageIds = ["overview","appearance","portfolio-settings","accounts","security","analytics"];
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -116,6 +116,7 @@ function renderProjects() {
   list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
   list.querySelectorAll("[data-delete]").forEach(b=>{if(currentRole==="editor"){b.classList.add("hidden");return;}b.addEventListener("click",()=>removeProject(b.dataset.delete));});
   renderActivity();
+  loadAnalytics().catch(()=>{});
 }
 
 function resetForm() {
@@ -135,7 +136,7 @@ function editProject(id) {
   projectForm.elements.url.value=p.url||"";
   projectForm.elements.category.value=p.category||"";
   projectForm.elements.image.value=p.image||"";
-  const preview=$("#image-preview"); if(preview && p.image){preview.src=p.image;preview.classList.remove("hidden");}
+  const preview=$("#image-preview"); if(preview && p.image){preview.src=p.image;preview.classList.remove("hidden");}else if(preview){preview.removeAttribute("src");preview.classList.add("hidden");}
   projectForm.elements.order.value=p.order||1;
   projectForm.elements.published.checked=p.published===true;
   $("#form-kicker").textContent="PROJECT / EDIT";
@@ -153,9 +154,9 @@ projectForm.addEventListener("submit",async event=>{
   if(!data.name||!data.category||!Number.isFinite(data.order)||data.order<1){status($("#form-status"),"Complete the required fields.","error");return;}
   const button=$("#save-project");button.disabled=true;
   try {
-    if(f.id.value) await updateDoc(doc(db,"projects",f.id.value),data);
+    const selectedFile=f.imageFile.files?.[0];\n    if(selectedFile){\n      status($("#upload-status"),"Uploading image…");\n      const safeName=selectedFile.name.replace(/[^a-zA-Z0-9._-]/g,"-").slice(-80);\n      const imageRef=storageRef(storage,`project-images/${currentUser.uid}/${Date.now()}-${safeName}`);\n      await uploadBytes(imageRef,selectedFile,{contentType:selectedFile.type,cacheControl:"public,max-age=31536000"});\n      data.image=await getDownloadURL(imageRef);\n    }\n    if(f.id.value) await updateDoc(doc(db,"projects",f.id.value),data);
     else await addDoc(projectsRef,data);
-    status($("#form-status"),"Saved successfully.","success");
+    status($("#form-status"),"Saved successfully.","success");\n    status($("#upload-status"),"");
     await loadProjects();resetForm();
   } catch(error) { status($("#form-status"),"Save failed. Check your connection and Firestore rules.","error"); }
   finally { button.disabled=false; }
@@ -177,7 +178,7 @@ document.querySelectorAll(".side-link[data-page]").forEach(link=>link.addEventLi
   const page=link.dataset.page;
   document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item===link));
   const overview=$("#page-overview");
-  const pages=["appearance","portfolio-settings","accounts","security"];
+  const pages=["appearance","portfolio-settings","accounts","security","analytics"];
   pages.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
   if(page==="overview"){overview.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
   else if(page==="projects"){overview.classList.remove("hidden");$("#archive")?.scrollIntoView({behavior:"smooth"});}
@@ -198,7 +199,7 @@ const imageFileInput=projectForm.elements.imageFile;
 imageFileInput?.addEventListener("change",()=>{
   const file=imageFileInput.files?.[0], preview=$("#image-preview");
   if(!file||!preview)return;
-  if(!file.type.startsWith("image/")||file.size>5*1024*1024){imageFileInput.value="";status($("#form-status"),"Choose an image smaller than 5 MB.","error");return;}
+  if(!["image/jpeg","image/png","image/webp","image/avif","image/gif"].includes(file.type)||file.size>5*1024*1024){imageFileInput.value="";status($("#form-status"),"Choose JPG, PNG, WEBP, AVIF or GIF under 5 MB.","error");return;}
   preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");
 });
 
@@ -301,3 +302,30 @@ function armDashboardSession() {
     if (currentUser && !dashboardView.classList.contains("hidden")) armDashboardSession();
   }, { passive: true });
 });
+
+
+const analyticsRef=collection(db,"analyticsEvents");
+let analyticsCache=[];
+async function loadAnalytics(){
+  const target=$("#analytics-project-list");
+  if(target)target.innerHTML='<p class="muted">Loading analytics…</p>';
+  try{
+    const snapshot=await getDocs(analyticsRef);
+    analyticsCache=snapshot.docs.map(d=>d.data());
+    const views=analyticsCache.filter(e=>e.type==="portfolio_view").length;
+    const clicks=analyticsCache.filter(e=>e.type==="project_visit");
+    const byProject={};
+    clicks.forEach(e=>{const key=e.projectId||"unknown";byProject[key]=(byProject[key]||0)+1;});
+    const tracked=Object.keys(byProject).length;
+    const set=(selector,value)=>{const el=$(selector);if(el)el.textContent=String(value).padStart(2,"0");};
+    set("#portfolio-views",views);set("#project-visits",clicks.length);
+    set("#analytics-total-views",views);set("#analytics-total-clicks",clicks.length);set("#analytics-tracked-projects",tracked);
+    if(target){
+      const ordered=[...projects].sort((a,b)=>(byProject[b.id]||0)-(byProject[a.id]||0));
+      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(byProject[p.id]||0).padStart(2,"0")+' <small>CLICKS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
+    }
+  }catch(error){
+    if(target)target.innerHTML='<p class="status error">Analytics are not available yet. Publish the updated Firestore rules and enable Firebase App Check.</p>';
+  }
+}
+$("#refresh-analytics")?.addEventListener("click",loadAnalytics);
