@@ -1,0 +1,31 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const list=document.querySelector(".project-list");
+if(list){
+  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const previewUrl=p=>p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url)+"?w=1600");
+  const projectsQuery=query(collection(db,"projects"),where("published","==",true));
+  onSnapshot(projectsQuery,snapshot=>{
+    const projects=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||999)-(b.order||999));
+    if(!projects.length)return;
+    list.innerHTML=projects.map((p,i)=>{
+      const url=/^https:\/\//i.test(p.url||"")?p.url:"#";
+      const large=i===0||i===projects.length-1?" project-large":"";
+      return `<a class="project reveal${large}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
+        <div class="project-visual screenshot-visual"><img class="project-screenshot" src="${escapeHtml(previewUrl(p))}" alt="Live website preview of ${escapeHtml(p.name)}" loading="lazy" decoding="async"><span class="project-tag">${escapeHtml(p.category||"PROJECT")}</span></div>
+        <div class="project-info"><h3>${escapeHtml(p.name)}</h3><span>${String(i+1).padStart(2,"0")} / ${String(projects.length).padStart(2,"0")}</span><span class="project-arrow">↗</span></div>
+      </a>`;
+    }).join("");
+    document.querySelectorAll(".hero-index").forEach(el=>el.textContent=`[ 001 — ${String(projects.length).padStart(3,"0")} ]`);
+    const workLink=document.querySelector('nav a[href="#work"] sup');
+    if(workLink)workLink.textContent=String(projects.length).padStart(2,"0");
+    if("IntersectionObserver" in window){
+      const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible","is-visible");observer.unobserve(entry.target);}}),{threshold:.12});
+      list.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+    } else list.querySelectorAll(".reveal").forEach(el=>el.classList.add("visible","is-visible"));
+  },error=>console.error("CODEX project feed unavailable:",error));
+}
