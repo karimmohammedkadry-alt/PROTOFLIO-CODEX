@@ -328,3 +328,10 @@ html[data-admin-theme="codex"] .welcome-strip,html[data-admin-theme="dark"] .wel
 html[data-admin-theme="codex"] .project-meta,html[data-admin-theme="dark"] .project-meta,html[data-admin-theme="black"] .project-meta,html[data-admin-theme="white"] .project-meta,html[data-admin-theme="light"] .project-meta,html[data-admin-theme="navy"] .project-meta{color:var(--ui-muted)!important}
 html[data-admin-theme="codex"] .footer-note,html[data-admin-theme="dark"] .footer-note,html[data-admin-theme="black"] .footer-note,html[data-admin-theme="white"] .footer-note,html[data-admin-theme="light"] .footer-note,html[data-admin-theme="navy"] .footer-note{color:var(--ui-muted)!important}
 @media(max-width:700px){.page-heading h1{font-size:clamp(52px,12vw,82px)}.analytics-trend{height:160px;gap:7px}.trend-bar-track{height:105px;width:24px}.analytics-project-row{grid-template-columns:24px minmax(0,1fr);gap:8px}.analytics-project-row b,.analytics-project-row a{grid-column:2;text-align:left}.analytics-project-row a{justify-self:start}}
+
+.notification-checklist{display:grid;gap:0;margin:28px 0;border-top:1px solid var(--ui-line);border-bottom:1px solid var(--ui-line)}
+.notification-checklist p{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:start;margin:0;padding:17px 0;border-bottom:1px solid var(--ui-line);font-size:13px;line-height:1.7}
+.notification-checklist p:last-child{border-bottom:0}
+.notification-checklist b{font:11px var(--mono);color:var(--ui-accent)}
+.notification-checklist a{border-bottom:1px solid currentColor}
+#telegram-test:disabled{opacity:.55;cursor:wait}
