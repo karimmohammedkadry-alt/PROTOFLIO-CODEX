@@ -321,7 +321,8 @@ async function loadAnalytics(){
   try{
     const snapshot=await getDocs(analyticsRef);
     analyticsCache=snapshot.docs.map(d=>d.data());
-    const views=analyticsCache.filter(e=>e.type==="portfolio_view").length;
+    const viewEvents=analyticsCache.filter(e=>e.type==="portfolio_view");
+    const views=new Set(viewEvents.map(e=>e.visitorId).filter(Boolean)).size;
     const clicks=analyticsCache.filter(e=>e.type==="project_visit");
     const byProject={};
     clicks.forEach(e=>{const key=e.projectId||"unknown";byProject[key]=(byProject[key]||0)+1;});
@@ -331,7 +332,7 @@ async function loadAnalytics(){
     set("#analytics-total-views",views);set("#analytics-total-clicks",clicks.length);set("#analytics-tracked-projects",tracked);
     if(target){
       const ordered=[...projects].sort((a,b)=>(byProject[b.id]||0)-(byProject[a.id]||0));
-      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(byProject[p.id]||0).padStart(2,"0")+' <small>CLICKS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
+      target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+String(uniqueByProject[p.id]?.size||0).padStart(2,"0")+' <small>VISITORS</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
     }
   }catch(error){
     if(target)target.innerHTML='<p class="status error">Analytics are not available yet. Publish the updated Firestore rules and enable Firebase App Check.</p>';
