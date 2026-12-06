@@ -24,7 +24,7 @@ if (projectId) {
         createdAt: serverTimestamp()
       }).then(() => sessionStorage.setItem(sessionKey, "1"))
         .catch(error => console.warn("CODEX project analytics write failed:", error));
-      fetch("https://karimmohammedkadry-alt.github.io/PROTOFLIO-CODEX/api/telegram-visit", {
+      fetch("https://protoflio-codex.vercel.app/api/telegram-visit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page: "project", projectName })
