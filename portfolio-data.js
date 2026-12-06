@@ -21,25 +21,39 @@ applyPortfolioSettings();
 
 if(list){
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const previewUrl=p=>p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url)+"?w=1600");
-  const projectsQuery=query(collection(db,"projects"),where("published","==",true));
-  onSnapshot(projectsQuery,snapshot=>{
-    const projects=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||999)-(b.order||999));
-    if(!projects.length)return;
+  const httpsUrl=value=>{try{const u=new URL(value);return u.protocol==="https:"?u.href:"#";}catch{return "#";}};
+  const previewUrl=p=>p.image&&httpsUrl(p.image)!=="#"?httpsUrl(p.image):("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(httpsUrl(p.url))+"?w=1600");
+  const searchInput=document.querySelector("#portfolio-search");
+  const searchCount=document.querySelector("#portfolio-search-count");
+  let allProjects=[];
+  function renderProjects(){
+    const term=(searchInput?.value||"").trim().toLocaleLowerCase();
+    const projects=allProjects.filter(p=>[p.name,p.category].some(value=>String(value||"").toLocaleLowerCase().includes(term)));
+    if(searchCount)searchCount.textContent=projects.length+" / "+allProjects.length+" PROJECTS";
+    if(!projects.length){
+      list.innerHTML='<p class="portfolio-no-results">NO MATCHES — TRY ANOTHER SEARCH.</p>';
+      return;
+    }
     list.innerHTML=projects.map((p,i)=>{
-      const url=/^https:\/\//i.test(p.url||"")?p.url:"#";
+      const url=httpsUrl(p.url);
       const large=i===0||i===projects.length-1?" project-large":"";
       return `<a class="project reveal${large}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">
-        <div class="project-visual screenshot-visual"><img class="project-screenshot" src="${escapeHtml(previewUrl(p))}" alt="Live website preview of ${escapeHtml(p.name)}" loading="lazy" decoding="async"><span class="project-tag">${escapeHtml(p.category||"PROJECT")}</span></div>
+        <div class="project-visual screenshot-visual"><img class="project-screenshot" src="${escapeHtml(previewUrl(p))}" alt="Website preview of ${escapeHtml(p.name)}" loading="lazy" decoding="async"><span class="project-tag">${escapeHtml(p.category||"PROJECT")}</span></div>
         <div class="project-info"><h3>${escapeHtml(p.name)}</h3><span>${String(i+1).padStart(2,"0")} / ${String(projects.length).padStart(2,"0")}</span><span class="project-arrow">↗</span></div>
       </a>`;
     }).join("");
-    document.querySelectorAll(".hero-index").forEach(el=>el.textContent=`[ 001 — ${String(projects.length).padStart(3,"0")} ]`);
-    const workLink=document.querySelector('nav a[href="#work"] sup');
-    if(workLink)workLink.textContent=String(projects.length).padStart(2,"0");
     if("IntersectionObserver" in window){
       const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("visible","is-visible");observer.unobserve(entry.target);}}),{threshold:.12});
       list.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
     } else list.querySelectorAll(".reveal").forEach(el=>el.classList.add("visible","is-visible"));
+  }
+  searchInput?.addEventListener("input",renderProjects);
+  const projectsQuery=query(collection(db,"projects"),where("published","==",true));
+  onSnapshot(projectsQuery,snapshot=>{
+    allProjects=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||999)-(b.order||999));
+    renderProjects();
+    document.querySelectorAll(".hero-index").forEach(el=>el.textContent=`[ 001 — ${String(allProjects.length).padStart(3,"0")} ]`);
+    const workLink=document.querySelector('nav a[href="#work"] sup');
+    if(workLink)workLink.textContent=String(allProjects.length).padStart(2,"0");
   },error=>console.error("CODEX project feed unavailable:",error));
 }
