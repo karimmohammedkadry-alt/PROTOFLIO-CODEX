@@ -53,8 +53,8 @@ service cloud.firestore {
         ])
         && (!("title" in request.resource.data) || request.resource.data.title is string)
         && (!("description" in request.resource.data) || request.resource.data.description is string)
-        && (!("instagram" in request.resource.data) || request.resource.data.instagram.matches("https://.*"))
-        && (!("tiktok" in request.resource.data) || request.resource.data.tiktok.matches("https://.*"));
+        && (!("instagram" in request.resource.data) || request.resource.data.instagram == "" || request.resource.data.instagram.matches("https://.*"))
+        && (!("tiktok" in request.resource.data) || request.resource.data.tiktok == "" || request.resource.data.tiktok.matches("https://.*"));
       allow delete: if owner();
     }
 
