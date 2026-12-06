@@ -62,6 +62,7 @@ onAuthStateChanged(auth, async user => {
   currentUser = user || null;
   if (!user) {
     currentRole = "guest";
+    clearTimeout(sessionIdleTimer);
     loginView.classList.remove("hidden");
     dashboardView.classList.add("hidden");
     $("#logout").classList.add("hidden");
@@ -79,6 +80,7 @@ onAuthStateChanged(auth, async user => {
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
+  armDashboardSession();
   await loadProjects();
   loadPortfolioSettings();
   applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
@@ -218,7 +220,7 @@ $("#password-form")?.addEventListener("submit",async event=>{
   event.preventDefault();const f=event.currentTarget;
   const current=f.elements.currentPassword.value,newPass=f.elements.newPassword.value;
   if(newPass!==f.elements.confirmPassword.value){status($("#password-status"),"New passwords do not match.","error");return;}
-  if(newPass.length<8){status($("#password-status"),"Use at least 8 characters.","error");return;}
+  if(newPass.length<12 || !/[a-z]/.test(newPass) || !/[A-Z]/.test(newPass) || !/[0-9]/.test(newPass) || !/[^A-Za-z0-9]/.test(newPass)){status($("#password-status"),"Use 12+ characters with uppercase, lowercase, a number and a symbol.","error");return;}
   try{
     const credential=EmailAuthProvider.credential(currentUser.email,current);
     await reauthenticateWithCredential(currentUser,credential);
@@ -281,4 +283,21 @@ document.addEventListener("click", event => {
   if (event.target.closest("button,.side-link,.project-visit")) {
     playUiSound(event.target.closest(".side-link") ? "nav" : "tap");
   }
+});
+
+
+// Idle session protection: sign out after 25 minutes without user activity.
+let sessionIdleTimer = null;
+function armDashboardSession() {
+  clearTimeout(sessionIdleTimer);
+  if (!currentUser) return;
+  sessionIdleTimer = setTimeout(async () => {
+    status($("#login-status"), "Your dashboard session expired after inactivity. Sign in again.", "error");
+    await signOut(auth);
+  }, 25 * 60 * 1000);
+}
+["pointerdown","keydown","touchstart","scroll"].forEach(eventName => {
+  window.addEventListener(eventName, () => {
+    if (currentUser && !dashboardView.classList.contains("hidden")) armDashboardSession();
+  }, { passive: true });
 });
