@@ -16,7 +16,7 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="./">CODEX<span>®</span><small> / CONTROL ROOM</small></a>
-      <div class="top-actions"><a href="./" class="site-link">VIEW PORTFOLIO ↗</a><button id="logout" class="quiet hidden" type="button">SIGN OUT</button></div>
+      <div class="top-actions"><button id="theme-toggle" class="quiet theme-toggle" type="button" aria-label="Toggle dashboard theme">◐ THEME</button><a href="./" class="site-link" target="_blank" rel="noopener noreferrer">VISIT ↗</a><button id="logout" class="quiet hidden" type="button">SIGN OUT</button></div>
     </header>
 
     <section id="login-view" class="login-wrap">
@@ -31,7 +31,7 @@
     </section>
 
     <section id="dashboard-view" class="hidden">
-      <div class="dash-layout"><aside class="side-nav"><div class="side-label">WORKSPACE</div><a class="side-link active" href="#overview">◫ <span>Overview</span></a><a class="side-link" href="#archive">▤ <span>Project archive</span></a><a class="side-link" href="#editor">＋ <span>New project</span></a><div class="side-label side-label-bottom">SYSTEM</div><a class="side-link" href="./" target="_blank" rel="noopener noreferrer">↗ <span>Visit portfolio</span></a><div class="side-foot">CODEX®<br><small>CONTROL ROOM / 01</small></div></aside><div class="dash-main"><div class="page-heading" id="overview"><div><p class="eyebrow">CREATIVE OPERATIONS / OVERVIEW</p><h1>Good work<br><em>needs order.</em></h1></div><p class="heading-note"><span class="live-dot"></span> FIREBASE CONNECTED<br><small>LIVE CONTENT MANAGEMENT</small></p></div><div class="welcome-strip"><div><span class="eyebrow">YOUR WORKSPACE</span><strong>Make something<br>worth seeing.</strong></div><div class="welcome-index">C<span>/</span>D<br><small>EST. 2026</small></div></div><div class="section-kicker"><span>01 / CONTENT SNAPSHOT</span><span>LIVE DATABASE COUNTS</span></div>
+      <div class="dash-layout"><aside class="side-nav"><div class="side-label">WORKSPACE</div><a class="side-link active" data-page="overview" href="#overview">◫ <span>Overview</span></a><a class="side-link" data-page="projects" href="#projects">▤ <span>Projects</span></a><a class="side-link" data-page="new-project" href="#new-project">＋ <span>New project</span></a><div class="side-label side-label-bottom">CUSTOMIZE</div><a class="side-link" data-page="appearance" href="#appearance">◐ <span>Appearance</span></a><a class="side-link" data-page="portfolio-settings" href="#portfolio-settings">◎ <span>Portfolio settings</span></a><div class="side-label side-label-bottom">SECURITY</div><a class="side-link" data-page="accounts" href="#accounts">♙ <span>Accounts</span></a><a class="side-link" data-page="security" href="#security">⌑ <span>Security</span></a><a class="side-link" href="./" target="_blank" rel="noopener noreferrer">↗ <span>Visit portfolio</span></a><div class="side-foot">CODEX®<br><small>CONTROL ROOM / 01</small></div></aside><div class="dash-main" id="page-overview"><div class="page-heading" id="overview"><div><p class="eyebrow">CREATIVE OPERATIONS / OVERVIEW</p><h1>Good work<br><em>needs order.</em></h1></div><p class="heading-note"><span class="live-dot"></span> FIREBASE CONNECTED<br><small>LIVE CONTENT MANAGEMENT</small></p></div><div class="welcome-strip"><div><span class="eyebrow">YOUR WORKSPACE</span><strong>Make something<br>worth seeing.</strong></div><div class="welcome-index">C<span>/</span>D<br><small>EST. 2026</small></div></div><div class="section-kicker"><span>01 / CONTENT SNAPSHOT</span><span>LIVE DATABASE COUNTS</span></div>
       <div class="stats">
         <article><span>TOTAL PROJECTS</span><strong id="total-count">00</strong></article>
         <article><span>PUBLISHED</span><strong id="published-count">00</strong></article>
@@ -49,7 +49,7 @@
             <label>Project name<input name="name" required maxlength="70" placeholder="Project name"></label>
             <label>Project URL<input name="url" type="url" required placeholder="https://example.com"></label>
             <label>Category / tag<input name="category" required maxlength="60" placeholder="WEB EXPERIENCE"></label>
-            <label>Preview image URL <span class="optional">OPTIONAL</span><input name="image" type="url" placeholder="https://…"></label>
+            <label>Project image <span class="optional">UPLOAD FROM DEVICE</span><input name="imageFile" type="file" accept="image/*"><input name="image" type="hidden"><img id="image-preview" class="image-preview hidden" alt="Selected project preview"><span id="upload-status" class="upload-status" role="status"></span></label>
             <label>Display order<input name="order" type="number" min="1" max="99" value="8" required></label>
             <label class="check-row"><input name="published" type="checkbox" checked><span>Published on portfolio</span></label>
             <div class="form-actions"><button class="primary" type="submit" id="save-project">SAVE PROJECT ↗</button><button class="quiet" type="button" id="cancel-edit">CLEAR</button></div>
@@ -57,7 +57,43 @@
           </form>
         </aside>
       </div>
-      <div class="activity-panel"><div class="section-kicker"><span>03 / RECENT ACTIVITY</span><span>PROJECT UPDATE HISTORY</span></div><div id="activity-list" class="activity-list"><p class="muted">No edits recorded yet.</p></div></div></div></div><footer class="footer-note"><span>CODEX® — KARIM MOHAMMED</span><span>CONTENT CONTROL / 2026</span></footer>
+      <div class="activity-panel"><div class="section-kicker"><span>03 / RECENT ACTIVITY</span><span>PROJECT UPDATE HISTORY</span></div><div id="activity-list" class="activity-list"><p class="muted">No edits recorded yet.</p></div></div></div></div>
+      <section id="page-appearance" class="settings-page hidden">
+        <div class="page-heading"><div><p class="eyebrow">SYSTEM / DISPLAY</p><h1>Make it<br><em>yours.</em></h1></div></div>
+        <div class="settings-card"><p class="eyebrow">DASHBOARD THEME</p><h2>Choose your workspace mood.</h2><div class="theme-choices"><button type="button" class="theme-choice" data-theme-choice="dark">DARK / CODEX NIGHT</button><button type="button" class="theme-choice" data-theme-choice="light">LIGHT / PAPER</button></div><p class="muted">Your selection is saved on this device.</p></div>
+      </section>
+      <section id="page-portfolio-settings" class="settings-page hidden">
+        <div class="page-heading"><div><p class="eyebrow">PUBLIC SITE / CONFIGURATION</p><h1>Portfolio<br><em>settings.</em></h1></div></div>
+        <form id="portfolio-settings-form" class="settings-card">
+          <label>Portfolio title<input name="title" maxlength="80" placeholder="CODEX® — Karim Mohammed"></label>
+          <label>Short description<textarea name="description" rows="3" maxlength="300" placeholder="Frontend developer crafting thoughtful digital experiences."></textarea></label>
+          <label>Instagram URL<input name="instagram" type="url" placeholder="https://instagram.com/…"></label>
+          <label>TikTok URL<input name="tiktok" type="url" placeholder="https://tiktok.com/@…"></label>
+          <button class="primary" type="submit">SAVE PORTFOLIO SETTINGS ↗</button><p id="portfolio-settings-status" class="status" role="status"></p>
+        </form>
+      </section>
+      <section id="page-accounts" class="settings-page hidden">
+        <div class="page-heading"><div><p class="eyebrow">ACCESS CONTROL / TEAM</p><h1>People &<br><em>access.</em></h1></div></div>
+        <form id="account-form" class="settings-card">
+          <p class="eyebrow">CREATE TEAM LOGIN</p><h2>Add a dashboard account.</h2>
+          <label>Email address<input name="email" type="email" autocomplete="off" required placeholder="teammate@example.com"></label>
+          <label>Temporary password<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></label>
+          <label>Access level<select name="role"><option value="editor">Editor — manage projects</option><option value="admin">Administrator — full access</option></select></label>
+          <button class="primary" type="submit">CREATE ACCOUNT ↗</button><p id="account-status" class="status" role="status"></p>
+          <p class="muted">Account creation is processed by the secured server endpoint. It requires Firebase Admin credentials and an Owner UID configured in Vercel.</p>
+        </form>
+      </section>
+      <section id="page-security" class="settings-page hidden">
+        <div class="page-heading"><div><p class="eyebrow">ACCOUNT / SECURITY</p><h1>Keep it<br><em>secure.</em></h1></div></div>
+        <form id="password-form" class="settings-card">
+          <p class="eyebrow">CHANGE YOUR PASSWORD</p>
+          <label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+          <label>New password<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+          <label>Confirm new password<input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" required></label>
+          <button class="primary" type="submit">UPDATE PASSWORD ↗</button><p id="password-status" class="status" role="status"></p>
+        </form>
+      </section>
+      <footer class="footer-note"><span>CODEX® — KARIM MOHAMMED</span><span>CONTENT CONTROL / 2026</span></footer>
     </section>
   </main>
 </body>
