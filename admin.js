@@ -77,6 +77,7 @@ onAuthStateChanged(auth, async user => {
   }
   document.querySelectorAll('[data-page="accounts"]').forEach(el=>el.classList.toggle("hidden",currentRole!=="owner"));
   document.querySelectorAll('[data-page="portfolio-settings"]').forEach(el=>el.classList.toggle("hidden",!["owner","admin"].includes(currentRole)));
+  document.querySelectorAll('[data-page="analytics"]').forEach(el=>el.classList.toggle("hidden",!["owner","admin"].includes(currentRole)));
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
