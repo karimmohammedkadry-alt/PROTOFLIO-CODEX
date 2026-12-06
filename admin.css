@@ -335,3 +335,52 @@ html[data-admin-theme="codex"] .footer-note,html[data-admin-theme="dark"] .foote
 .notification-checklist b{font:11px var(--mono);color:var(--ui-accent)}
 .notification-checklist a{border-bottom:1px solid currentColor}
 #telegram-test:disabled{opacity:.55;cursor:wait}
+
+/* CODEX dashboard polish — shared visual language with the public portfolio */
+.page-heading{position:relative;isolation:isolate}
+.page-heading:after{
+  background-image:url("codex-mark.svg");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:54% auto;
+  opacity:.96;
+  transform:rotate(-7deg);
+  transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .3s ease;
+}
+.page-heading:hover:after{transform:rotate(0deg) scale(1.045);opacity:1}
+.live-dot{width:clamp(90px,13vw,176px);height:clamp(90px,13vw,176px);display:grid;place-items:center;float:right;margin:0 0 12px 22px;border:1px solid rgba(198,169,135,.38);border-radius:50%;background:radial-gradient(circle,rgba(198,169,135,.12),transparent 67%);box-shadow:0 0 0 14px rgba(198,169,135,.035),0 0 0 28px rgba(198,169,135,.025)}
+.live-dot img{width:48%;height:48%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(198,169,135,.16))}
+.heading-note{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px 8px}
+.heading-note small{width:100%;text-align:right}
+.nav-icon{width:23px;height:23px;display:grid;place-items:center;flex:0 0 23px;border:1px solid currentColor;border-radius:7px;font-size:13px;line-height:1;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
+.side-link{position:relative;overflow:hidden;border-radius:0 9px 9px 0;transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.side-link:hover{transform:translateX(4px)}
+.side-link:hover .nav-icon,.side-link.active .nav-icon{transform:rotate(-7deg) scale(1.08);background:var(--sand);color:var(--dark)}
+.side-link:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+.top-actions button,.top-actions a,.primary,.quiet,.theme-choice,.project-actions button,.project-visit{transition:transform .22s ease,filter .22s ease,background .22s ease,box-shadow .22s ease}
+.top-actions button:hover,.top-actions a:hover,.primary:hover,.quiet:hover,.theme-choice:hover,.project-actions button:hover,.project-visit:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.route-progress{position:fixed;z-index:9999;left:0;top:0;height:3px;width:0;opacity:0;background:linear-gradient(90deg,var(--sand),var(--wine),var(--sand));box-shadow:0 0 14px rgba(198,169,135,.6);pointer-events:none}
+.route-progress.is-loading{opacity:1;animation:route-progress-run .52s cubic-bezier(.3,.7,.2,1) both}
+@keyframes route-progress-run{0%{width:0}65%{width:78%}100%{width:100%;opacity:0}}
+.page-enter{animation:codex-dashboard-enter .52s cubic-bezier(.2,.8,.2,1) both}
+@keyframes codex-dashboard-enter{from{opacity:.35;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.settings-card,.stats article,.workspace,.welcome-strip,.activity-panel{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:var(--reveal-delay,0ms)}
+.dash-revealed{opacity:1;transform:translateY(0)}
+.settings-page .page-heading{position:relative;overflow:hidden}
+.settings-page .page-heading:after{right:0;top:12%;width:clamp(84px,12vw,145px);opacity:.48}
+.settings-card{border-radius:3px}
+.project-thumb{border-radius:8px;transition:transform .3s ease,filter .3s ease}
+.project-row:hover .project-thumb{transform:scale(1.055);filter:saturate(1.14)}
+.project-row{transition:background .25s ease,padding .25s ease}
+.project-row:hover{background:rgba(198,169,135,.055);padding-inline:8px}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media(max-width:700px){
+  .live-dot{width:72px;height:72px;margin:0 0 10px 12px}
+  .page-heading:after{width:90px;top:5%;right:0}
+  .heading-note{font-size:8px}
+  .settings-card,.stats article,.workspace,.welcome-strip,.activity-panel{transform:translateY(10px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .settings-card,.stats article,.workspace,.welcome-strip,.activity-panel{opacity:1;transform:none}
+}
