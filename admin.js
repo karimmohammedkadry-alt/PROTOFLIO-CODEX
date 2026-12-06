@@ -1,11 +1,13 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, writeBatch, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const db = getFirestore(app);\nconst storage = getStorage(app);
 const projectsRef = collection(db, "projects");
 const $ = (s) => document.querySelector(s);
 const loginView = $("#login-view");
@@ -15,7 +17,7 @@ const projectForm = $("#project-form");
 const list = $("#project-list");
 let projects = [];
 let activeFilter = "all";
-let searchTerm = "";
+let searchTerm = "";\nlet currentUser = null;\nconst pageIds = ["overview","appearance","portfolio-settings","accounts","security"];
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -51,7 +53,7 @@ $("#logout").addEventListener("click",()=>signOut(auth));
 $("#new-project").addEventListener("click",resetForm);
 $("#cancel-edit").addEventListener("click",resetForm);
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth, async user => {\n  currentUser = user || null;
   if (!user) {
     loginView.classList.remove("hidden");
     dashboardView.classList.add("hidden");
@@ -61,7 +63,7 @@ onAuthStateChanged(auth, async user => {
   loginView.classList.add("hidden");
   dashboardView.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
-  await loadProjects();
+  await loadProjects();\n  loadPortfolioSettings();\n  applyTheme(localStorage.getItem("codex-admin-theme") || "dark");
 });
 
 async function loadProjects() {
@@ -112,7 +114,7 @@ function editProject(id) {
   projectForm.elements.name.value=p.name||"";
   projectForm.elements.url.value=p.url||"";
   projectForm.elements.category.value=p.category||"";
-  projectForm.elements.image.value=p.image||"";
+  projectForm.elements.image.value=p.image||"";\n  const preview=$("#image-preview"); if(preview && p.image){preview.src=p.image;preview.classList.remove("hidden");}
   projectForm.elements.order.value=p.order||1;
   projectForm.elements.published.checked=p.published===true;
   $("#form-kicker").textContent="PROJECT / EDIT";
@@ -146,3 +148,73 @@ async function removeProject(id) {
 const searchInput=$("#project-search");if(searchInput)searchInput.addEventListener("input",()=>{searchTerm=searchInput.value.trim().toLowerCase();renderProjects();});
 const filterSelect=$("#project-filter");if(filterSelect)filterSelect.addEventListener("change",()=>{activeFilter=filterSelect.value;renderProjects();});
 function renderActivity(){const target=$("#activity-list");if(!target)return;const recent=[...projects].filter(p=>p.updatedAt).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,6);if(!recent.length){target.innerHTML='<p class="muted">Edits will appear here after projects are updated.</p>';return;}target.innerHTML=recent.map(p=>{const d=new Date(p.updatedAt);return '<div class="activity-item"><span>'+escapeHtml(p.name||"Untitled")+'</span><small>'+escapeHtml(Number.isNaN(d.getTime())?"Updated":d.toLocaleString())+'</small></div>';}).join("");}
+
+
+// Page navigation: projects and editor are focused views within the workspace.
+document.querySelectorAll(".side-link[data-page]").forEach(link=>link.addEventListener("click",event=>{
+  event.preventDefault();
+  const page=link.dataset.page;
+  document.querySelectorAll(".side-link[data-page]").forEach(item=>item.classList.toggle("active",item===link));
+  const overview=$("#page-overview");
+  const pages=["appearance","portfolio-settings","accounts","security"];
+  pages.forEach(name=>$("#page-"+name)?.classList.toggle("hidden",name!==page));
+  if(page==="overview"){overview.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+  else if(page==="projects"){overview.classList.remove("hidden");$("#archive")?.scrollIntoView({behavior:"smooth"});}
+  else if(page==="new-project"){overview.classList.remove("hidden");$("#editor")?.scrollIntoView({behavior:"smooth"});}
+  else {overview.classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+}));
+
+function applyTheme(theme){
+  document.documentElement.dataset.adminTheme=theme;
+  localStorage.setItem("codex-admin-theme",theme);
+  const toggle=$("#theme-toggle"); if(toggle)toggle.textContent=theme==="dark"?"☼ LIGHT":"◐ DARK";
+  document.querySelectorAll("[data-theme-choice]").forEach(b=>b.classList.toggle("selected",b.dataset.themeChoice===theme));
+}
+$("#theme-toggle")?.addEventListener("click",()=>applyTheme(document.documentElement.dataset.adminTheme==="dark"?"light":"dark"));
+document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>applyTheme(b.dataset.themeChoice)));
+
+const imageFileInput=projectForm.elements.imageFile;
+imageFileInput?.addEventListener("change",()=>{
+  const file=imageFileInput.files?.[0], preview=$("#image-preview");
+  if(!file||!preview)return;
+  if(!file.type.startsWith("image/")||file.size>5*1024*1024){imageFileInput.value="";status($("#form-status"),"Choose an image smaller than 5 MB.","error");return;}
+  preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");
+});
+
+async function loadPortfolioSettings(){
+  const form=$("#portfolio-settings-form"); if(!form)return;
+  try{
+    const snap=await getDoc(doc(db,"settings","portfolio"));
+    if(snap.exists()){const v=snap.data();for(const key of ["title","description","instagram","tiktok"])if(form.elements[key])form.elements[key].value=v[key]||"";}
+  }catch(error){status($("#portfolio-settings-status"),"Could not load settings. Check Firestore permissions.","error");}
+}
+$("#portfolio-settings-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const f=event.currentTarget;
+  const data={title:f.elements.title.value.trim(),description:f.elements.description.value.trim(),instagram:safeUrl(f.elements.instagram.value),tiktok:safeUrl(f.elements.tiktok.value),updatedAt:new Date().toISOString()};
+  try{await setDoc(doc(db,"settings","portfolio"),data,{merge:true});status($("#portfolio-settings-status"),"Portfolio settings saved.","success");}
+  catch(error){status($("#portfolio-settings-status"),"Save failed. Check Firestore rules for settings/portfolio.","error");}
+});
+
+$("#password-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const f=event.currentTarget;
+  const current=f.elements.currentPassword.value,newPass=f.elements.newPassword.value;
+  if(newPass!==f.elements.confirmPassword.value){status($("#password-status"),"New passwords do not match.","error");return;}
+  if(newPass.length<8){status($("#password-status"),"Use at least 8 characters.","error");return;}
+  try{
+    const credential=EmailAuthProvider.credential(currentUser.email,current);
+    await reauthenticateWithCredential(currentUser,credential);
+    await updatePassword(currentUser,newPass);f.reset();status($("#password-status"),"Password updated successfully.","success");
+  }catch(error){status($("#password-status"),"Could not update password. Check the current password and sign in again if needed.","error");}
+});
+
+$("#account-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();const f=event.currentTarget,button=f.querySelector("button[type=submit]");button.disabled=true;
+  try{
+    const token=await currentUser.getIdToken();
+    const response=await fetch("/api/admin/users",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({email:f.elements.email.value.trim(),password:f.elements.password.value,role:f.elements.role.value})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||"Server setup is incomplete.");
+    f.reset();status($("#account-status"),"Account created successfully.","success");
+  }catch(error){status($("#account-status"),error.message||"Account creation failed.","error");}
+  finally{button.disabled=false;}
+});
