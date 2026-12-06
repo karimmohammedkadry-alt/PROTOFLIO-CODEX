@@ -31,18 +31,18 @@
     </section>
 
     <section id="dashboard-view" class="hidden">
-      <div class="page-heading"><div><p class="eyebrow">WORKSPACE / OVERVIEW</p><h1>Good work<br><em>needs order.</em></h1></div><p class="heading-note">Manage the projects<br>that make CODEX.</p></div>
+      <div class="dash-layout"><aside class="side-nav"><div class="side-label">WORKSPACE</div><a class="side-link active" href="#overview">◫ <span>Overview</span></a><a class="side-link" href="#archive">▤ <span>Project archive</span></a><a class="side-link" href="#editor">＋ <span>New project</span></a><div class="side-label side-label-bottom">SYSTEM</div><a class="side-link" href="./" target="_blank">↗ <span>Live portfolio</span></a><div class="side-foot">CODEX®<br><small>CONTROL ROOM / 01</small></div></aside><div class="dash-main"><div class="page-heading" id="overview"><div><p class="eyebrow">CREATIVE OPERATIONS / OVERVIEW</p><h1>Good work<br><em>needs order.</em></h1></div><p class="heading-note"><span class="live-dot"></span> FIREBASE CONNECTED<br><small>LIVE CONTENT MANAGEMENT</small></p></div><div class="welcome-strip"><div><span class="eyebrow">YOUR WORKSPACE</span><strong>Make something<br>worth seeing.</strong></div><div class="welcome-index">C<span>/</span>D<br><small>EST. 2026</small></div></div><div class="section-kicker"><span>01 / CONTENT SNAPSHOT</span><span>LIVE DATABASE COUNTS</span></div>
       <div class="stats">
         <article><span>TOTAL PROJECTS</span><strong id="total-count">00</strong></article>
         <article><span>PUBLISHED</span><strong id="published-count">00</strong></article>
         <article><span>DRAFTS</span><strong id="draft-count">00</strong></article>
       </div>
-      <div class="workspace">
+      <div class="section-kicker" id="archive"><span>02 / PROJECT ARCHIVE</span><span>EDIT · ORGANIZE · PUBLISH</span></div><div class="workspace">
         <section class="project-panel">
-          <div class="panel-head"><div><p class="eyebrow">THE ARCHIVE</p><h2>Projects <sup id="list-count">00</sup></h2></div><button id="new-project" class="primary compact" type="button">＋ NEW PROJECT</button></div>
+          <div class="panel-head"><div><p class="eyebrow">THE ARCHIVE</p><h2>Projects <sup id="list-count">00</sup></h2></div><button id="new-project" class="primary compact" type="button">＋ NEW PROJECT</button></div><div class="archive-tools"><input id="project-search" type="search" placeholder="Search projects…" aria-label="Search projects"><select id="project-filter" aria-label="Filter projects"><option value="all">All projects</option><option value="published">Published</option><option value="draft">Drafts</option></select></div>
           <div id="project-list" class="admin-project-list"><p class="muted">Loading projects…</p></div>
         </section>
-        <aside class="editor-panel">
+        <aside class="editor-panel" id="editor">
           <p class="eyebrow" id="form-kicker">PROJECT / CREATE</p><h2 id="form-title">Add something<br><em>new.</em></h2>
           <form id="project-form">
             <input type="hidden" name="id">
@@ -57,7 +57,7 @@
           </form>
         </aside>
       </div>
-      <footer class="footer-note"><span>CODEX® — KARIM MOHAMMED</span><span>CONTENT CONTROL / 2026</span></footer>
+      <div class="activity-panel"><div class="section-kicker"><span>03 / RECENT ACTIVITY</span><span>PROJECT UPDATE HISTORY</span></div><div id="activity-list" class="activity-list"><p class="muted">No edits recorded yet.</p></div></div></div></div><footer class="footer-note"><span>CODEX® — KARIM MOHAMMED</span><span>CONTENT CONTROL / 2026</span></footer>
     </section>
   </main>
 </body>
