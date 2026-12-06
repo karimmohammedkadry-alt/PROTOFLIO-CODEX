@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" role="img" aria-labelledby="title">
+<title id="title">CODEX — Software built to help your business grow</title>
+<g fill="none" stroke="#58152c" stroke-width="9" stroke-linejoin="miter" stroke-linecap="square">
+<path d="M66 18 19 45v60l47 27 47-27-18-10-29 16-30-17V56l30-17 30 17 17-10z"/>
+<path d="M66 39 42 53v44l24 14 25-14-14-8-11 6-10-6V61l10-6 11 6 14-8z"/>
+</g>
+<g fill="#58152c"><path d="m52 68-13 8 13 8v-7l-5-1 5-2zM79 68l13 8-13 8v-7l5-1-5-2zM66 63l-5 27h6l5-27z"/></g>
+<text x="150" y="85" fill="#58152c" font-family="Arial,sans-serif" font-size="76" font-weight="500" letter-spacing="17">CODEX</text>
+<text x="154" y="120" fill="#58152c" font-family="Arial,sans-serif" font-size="18" letter-spacing="1.1">SOFTWARE BUILT TO HELP YOUR BUSINESS GROW.</text>
+</svg>
