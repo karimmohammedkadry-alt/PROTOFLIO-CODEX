@@ -14,6 +14,8 @@ const loginForm = $("#login-form");
 const projectForm = $("#project-form");
 const list = $("#project-list");
 let projects = [];
+let activeFilter = "all";
+let searchTerm = "";
 
 const starterProjects = [
   {id:"flora-fashion",name:"Flora Fashion",url:"https://flora-fashion-hijab.vercel.app",category:"E-COMMERCE / FASHION",order:1,published:true},
@@ -85,15 +87,13 @@ function renderProjects() {
   $("#published-count").textContent=String(published).padStart(2,"0");
   $("#draft-count").textContent=String(projects.length-published).padStart(2,"0");
   $("#list-count").textContent=String(projects.length).padStart(2,"0");
-  if (!projects.length) { list.innerHTML='<p class="muted">No projects yet. Add the first one.</p>'; return; }
-  list.innerHTML=projects.map((p,i)=>`
-    <article class="project-row">
-      <span class="project-number">${String(i+1).padStart(2,"0")}</span>
-      <div><div class="project-name">${escapeHtml(p.name)}</div><span class="project-meta">${escapeHtml(p.category||"PROJECT")} · ${escapeHtml(p.url||"")}</span></div>
-      <div class="project-actions"><span class="state ${p.published?"":"draft"}">${p.published?"LIVE":"DRAFT"}</span><button type="button" data-edit="${p.id}">EDIT</button><button type="button" data-delete="${p.id}">DELETE</button></div>
-    </article>`).join("");
+  const visible=projects.filter(p=>(activeFilter==="all"||(activeFilter==="published"&&p.published)||(activeFilter==="draft"&&!p.published))&&((p.name||"").toLowerCase().includes(searchTerm)||(p.category||"").toLowerCase().includes(searchTerm)));
+  if (!visible.length) { list.innerHTML='<p class="muted">No matching projects.</p>'; renderActivity(); return; }
+  list.innerHTML=visible.map((p,i)=>`
+    <article class="project-row"><span class="project-number">${String(i+1).padStart(2,"0")}</span><img class="project-thumb" src="${escapeHtml(p.image||("https://s.wordpress.com/mshots/v1/"+encodeURIComponent(p.url||"")+"?w=180"))}" alt="" loading="lazy"><div><div class="project-name">${escapeHtml(p.name)}</div><span class="project-meta">${escapeHtml(p.category||"PROJECT")} · ${escapeHtml(p.url||"")}</span></div><div class="project-actions"><span class="state ${p.published?"":"draft"}">${p.published?"LIVE":"DRAFT"}</span><button type="button" data-edit="${p.id}">EDIT</button><button type="button" data-delete="${p.id}">DELETE</button></div></article>`).join("");
   list.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.edit)));
   list.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeProject(b.dataset.delete)));
+  renderActivity();
 }
 
 function resetForm() {
@@ -142,3 +142,7 @@ async function removeProject(id) {
   try { await deleteDoc(doc(db,"projects",id)); await loadProjects(); }
   catch(error) { alert("Delete failed. Check Firestore permissions."); }
 }
+
+const searchInput=$("#project-search");if(searchInput)searchInput.addEventListener("input",()=>{searchTerm=searchInput.value.trim().toLowerCase();renderProjects();});
+const filterSelect=$("#project-filter");if(filterSelect)filterSelect.addEventListener("change",()=>{activeFilter=filterSelect.value;renderProjects();});
+function renderActivity(){const target=$("#activity-list");if(!target)return;const recent=[...projects].filter(p=>p.updatedAt).sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0,6);if(!recent.length){target.innerHTML='<p class="muted">Edits will appear here after projects are updated.</p>';return;}target.innerHTML=recent.map(p=>{const d=new Date(p.updatedAt);return '<div class="activity-item"><span>'+escapeHtml(p.name||"Untitled")+'</span><small>'+escapeHtml(Number.isNaN(d.getTime())?"Updated":d.toLocaleString())+'</small></div>';}).join("");}
