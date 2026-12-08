@@ -83,6 +83,7 @@ onAuthStateChanged(auth, async user => {
   $("#logout").classList.remove("hidden");
   armDashboardSession();
   await loadProjects();
+  await loadAnalytics().catch(()=>{});
   await loadPortfolioSettings();
   applyTheme(localStorage.getItem("codex-admin-theme") || "codex");
   showDashboardPage(location.hash.replace(/^#/,"") || "overview");
@@ -425,11 +426,14 @@ async function loadAnalytics(){
     set("#project-visits",outboundClicks.length);
     set("#project-site-visitors",uniqueSiteVisitors);
     set("#analytics-total-views",portfolioViews.length);
+    set("#analytics-unique-visitors",uniquePortfolioVisitors);
     set("#analytics-total-clicks",outboundClicks.length);
     set("#analytics-site-visitors",uniqueSiteVisitors);
     set("#analytics-tracked-projects",new Set([...Object.keys(perProject),...Object.keys(clicksByProject)]).size);
+    const overviewStatus=$("#overview-analytics-status");
+    if(overviewStatus)overviewStatus.textContent="Analytics synced · "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · unique browser IDs, not verified people";
     const summary=$("#analytics-summary");
-    if(summary)summary.textContent=uniquePortfolioVisitors+" unique portfolio visitors · "+portfolioViews.length+" recorded page views · "+outboundClicks.length+" outbound clicks";
+    if(summary)summary.textContent=uniquePortfolioVisitors+" unique browsers · "+portfolioViews.length+" portfolio visits (one per browser session) · "+outboundClicks.length+" outbound clicks";
     const trend=$("#analytics-trend");
     const weekTotal=$("#analytics-week-total");
     if(trend){
@@ -447,7 +451,10 @@ async function loadAnalytics(){
       target.innerHTML=ordered.map((p,i)=>'<div class="analytics-project-row"><span>'+String(i+1).padStart(2,"0")+'</span><strong>'+escapeHtml(p.name)+'</strong><b>'+(clicksByProject[p.id]||0)+' <small>CLICKS</small> · '+(perProject[p.id]?.size||0)+' <small>SITE VISITORS*</small></b><a href="'+escapeHtml(safeUrl(p.url)||"#")+'" target="_blank" rel="noopener noreferrer">VISIT ↗</a></div>').join("")||'<p class="muted">No projects to report yet.</p>';
     }
   }catch(error){
-    if(target)target.innerHTML='<p class="status error">Analytics are unavailable. Check Firestore rules and App Check configuration.</p>';
+    const overviewStatus=$("#overview-analytics-status");
+    if(overviewStatus)overviewStatus.textContent="Analytics unavailable · Firestore read failed. Check the signed-in role and analyticsEvents read rules.";
+    ["#portfolio-views","#project-visits","#project-site-visitors","#analytics-total-views","#analytics-unique-visitors","#analytics-total-clicks","#analytics-site-visitors","#analytics-tracked-projects"].forEach(selector=>{const el=$(selector);if(el)el.textContent="—";});
+    if(target)target.innerHTML='<p class="status error">Analytics unavailable. Firestore denied the analyticsEvents read. Check Owner/Admin access and Firestore rules.</p>';
   }
 }
 $("#refresh-analytics")?.addEventListener("click",loadAnalytics);
